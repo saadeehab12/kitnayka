@@ -1,10 +1,36 @@
-import { useState } from 'react';
-import { Award, Check, Copy, RotateCcw, Trophy, Users } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Award,
+  BarChart3,
+  Check,
+  Clock,
+  Copy,
+  RotateCcw,
+  Target,
+  TrendingUp,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import type { AppRoute } from '../components/Navbar';
-import type { FriendRoom, GameHistoryEntry, Question } from '../types/game';
-import { formatErrorPct, formatPkr, MAX_TOTAL_SCORE } from '../utils/scoring';
+import { isFirebaseConfigured } from '../services/firebaseClient';
+import { fetchOnlineLeaderboard, getDemoLeaderboard } from '../services/storageService';
+import type {
+  FriendRoom,
+  GameHistoryEntry,
+  LeaderboardEntry,
+  Question,
+  UserProfile,
+} from '../types/game';
+import {
+  formatErrorPct,
+  formatPkr,
+  getKarachiDateKey,
+  MAX_TOTAL_SCORE,
+  ROUND_DURATION_SECONDS,
+} from '../utils/scoring';
 
 interface ResultsScreenProps {
+  user: UserProfile;
   result: GameHistoryEntry;
   questions: Question[];
   savedOnline: boolean;
@@ -14,7 +40,16 @@ interface ResultsScreenProps {
   onNavigate: (path: AppRoute) => void;
 }
 
+const SCORE_BUCKETS = [
+  { label: '0–999', min: 0, max: 999 },
+  { label: '1k–1.9k', min: 1000, max: 1999 },
+  { label: '2k–2.9k', min: 2000, max: 2999 },
+  { label: '3k–3.9k', min: 3000, max: 3999 },
+  { label: '4k–5k', min: 4000, max: 5000 },
+] as const;
+
 export function ResultsScreen({
+  user,
   result,
   questions,
   savedOnline,
@@ -24,8 +59,144 @@ export function ResultsScreen({
   onNavigate,
 }: ResultsScreenProps) {
   const [copied, setCopied] = useState(false);
+  const [cohortEntries, setCohortEntries] = useState<LeaderboardEntry[]>([]);
+  const [cohortLoading, setCohortLoading] = useState(false);
 
-  const qMap = new Map(questions.map((q) => [q.id, q]));
+  const qMap = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
+  const scope = result.mode === 'daily' ? 'daily' : 'all-time';
+  const targetDate = result.dailyDate ?? getKarachiDateKey();
+
+  // Fetch comparison pool: real Firestore rankings when logged in, demo pool in Guest Mode
+  useEffect(() => {
+    let active = true;
+    if (user.isOnlineVerified && isFirebaseConfigured) {
+      setCohortLoading(true);
+      void fetchOnlineLeaderboard(scope, targetDate).then((res) => {
+        if (!active) return;
+        setCohortEntries(res.entries);
+        setCohortLoading(false);
+      });
+    } else {
+      setCohortEntries(getDemoLeaderboard(scope, targetDate));
+      setCohortLoading(false);
+    }
+    return () => {
+      active = false;
+    };
+  }, [user.isOnlineVerified, scope, targetDate]);
+
+  // Detailed Round Insights
+  const insights = useMemo(() => {
+    const rounds = result.rounds;
+    const sharpCount = rounds.filter(
+      (r) => !r.timedOut && r.errorPct !== null && r.errorPct <= 15,
+    ).length;
+    const ballparkCount = rounds.filter(
+      (r) => !r.timedOut && r.errorPct !== null && r.errorPct > 15 && r.errorPct <= 50,
+    ).length;
+    const timeoutCount = rounds.filter((r) => r.timedOut).length;
+
+    const validRounds = rounds.filter((r) => !r.timedOut && r.errorPct !== null);
+    const closestRound =
+      validRounds.length > 0
+        ? validRounds.reduce((best, r) =>
+            (r.errorPct ?? 999) < (best.errorPct ?? 999) ? r : best,
+          )
+        : null;
+
+    const bestRound =
+      rounds.length > 0
+        ? rounds.reduce((best, r) => (r.points > best.points ? r : best), rounds[0])
+        : null;
+
+    const avgErrorPerRound =
+      rounds.length > 0 ? result.totalErrorPct / rounds.length : 0;
+
+    const avgAnswerTimeSec =
+      rounds.length > 0
+        ? rounds.reduce(
+            (sum, r) => sum + Math.max(1, ROUND_DURATION_SECONDS - (r.timeRemainingSec ?? 0)),
+            0,
+          ) / rounds.length
+        : 0;
+
+    // Signed bias: positive means player guessed higher than retail reference
+    const signedErrors = validRounds.map((r) =>
+      r.guessPkr !== null && r.actualPricePkr > 0
+        ? ((r.guessPkr - r.actualPricePkr) / r.actualPricePkr) * 100
+        : 0,
+    );
+    const avgBiasPct =
+      signedErrors.length > 0
+        ? signedErrors.reduce((s, v) => s + v, 0) / signedErrors.length
+        : null;
+
+    const biasLabel =
+      avgBiasPct === null
+        ? 'No completed guesses'
+        : Math.abs(avgBiasPct) <= 5
+          ? 'Balanced (±5%)'
+          : avgBiasPct > 0
+            ? `${avgBiasPct.toFixed(1)}% above market`
+            : `${Math.abs(avgBiasPct).toFixed(1)}% below market`;
+
+    return {
+      sharpCount,
+      ballparkCount,
+      timeoutCount,
+      closestRound,
+      bestRound,
+      avgErrorPerRound,
+      avgAnswerTimeSec,
+      biasLabel,
+    };
+  }, [result.rounds, result.totalErrorPct]);
+
+  // Cohort Comparison ("How many players you were better than")
+  const comparison = useMemo(() => {
+    const others = cohortEntries.filter((e) => e.id !== result.id);
+    const beatenCount = others.filter((other) => {
+      if (result.totalScore > other.totalScore) return true;
+      if (result.totalScore === other.totalScore) {
+        return result.totalErrorPct < other.totalErrorPct;
+      }
+      return false;
+    }).length;
+
+    const aheadCount = others.length - beatenCount;
+    const rank = aheadCount + 1;
+    const totalCohort = others.length + 1;
+    const betterThanPct =
+      others.length > 0 ? Math.round((beatenCount / others.length) * 100) : 100;
+
+    // Build 5-bucket score distribution including current run + others
+    const allScores = [result.totalScore, ...others.map((o) => o.totalScore)];
+    const userBucketIndex = SCORE_BUCKETS.findIndex(
+      (b) => result.totalScore >= b.min && result.totalScore <= b.max,
+    );
+
+    const buckets = SCORE_BUCKETS.map((b, idx) => {
+      const count = allScores.filter((s) => s >= b.min && s <= b.max).length;
+      return {
+        ...b,
+        count,
+        isUserBucket: idx === userBucketIndex,
+        isLowerThanUser: idx < userBucketIndex,
+      };
+    });
+
+    const maxBucketCount = Math.max(1, ...buckets.map((b) => b.count));
+
+    return {
+      otherPlayersCount: others.length,
+      beatenCount,
+      rank,
+      totalCohort,
+      betterThanPct,
+      buckets,
+      maxBucketCount,
+    };
+  }, [cohortEntries, result.id, result.totalErrorPct, result.totalScore]);
 
   const scoreRatio = result.totalScore / MAX_TOTAL_SCORE;
   const verdict =
@@ -48,7 +219,10 @@ export function ResultsScreen({
     const lines = [
       `KitnayKa? — ${modeLabel}`,
       `Score: ${result.totalScore.toLocaleString()} / 5,000 pts`,
-      `Cumulative Error: ${result.totalErrorPct.toFixed(1)}% · Exact: ${result.exactCount}/5`,
+      `Sharp Guesses (<=15%): ${insights.sharpCount}/5 · Cumulative Error: ${result.totalErrorPct.toFixed(1)}%`,
+      comparison.otherPlayersCount > 0
+        ? `Better than ${comparison.beatenCount} of ${comparison.otherPlayersCount} players (${comparison.betterThanPct}%)`
+        : 'Rank #1 on the board',
       '',
       ...result.rounds.map((r, i) => {
         const mark = r.points === 1000 ? '[Exact]' : r.timedOut ? '[Timeout]' : `[+${r.points}]`;
@@ -71,6 +245,8 @@ export function ResultsScreen({
         return a.totalErrorPct - b.totalErrorPct;
       })
     : [];
+
+  const bestRoundQuestion = insights.bestRound ? qMap.get(insights.bestRound.questionId) : null;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
@@ -109,25 +285,68 @@ export function ResultsScreen({
           </div>
         </div>
 
-        {/* Metrics Row */}
-        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-bazaar pt-5 sm:grid-cols-3">
-          <div>
-            <div className="text-xs text-ink-muted">Cumulative Error (Tie-Breaker)</div>
-            <div className="font-mono-tabular mt-1 text-xl font-bold text-ink">
-              {result.totalErrorPct.toFixed(1)}%
+        {/* Rich Match Insights Grid */}
+        <div className="mt-6 grid grid-cols-2 gap-3 border-t border-bazaar pt-5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="rounded-xl bg-canvas p-3">
+            <div className="text-xs text-ink-muted">Sharp Guesses</div>
+            <div className="font-mono-tabular mt-1 text-lg font-bold text-brand-text">
+              {insights.sharpCount} / 5
+            </div>
+            <div className="text-[11px] text-ink-muted">
+              {result.exactCount} exact · {insights.ballparkCount} ballpark
             </div>
           </div>
-          <div>
-            <div className="text-xs text-ink-muted">Exact Guesses</div>
-            <div className="font-mono-tabular mt-1 text-xl font-bold text-ink">
-              {result.exactCount} / 5
+
+          <div className="rounded-xl bg-canvas p-3">
+            <div className="text-xs text-ink-muted">Closest Round</div>
+            <div className="font-mono-tabular mt-1 text-lg font-bold text-ink">
+              {insights.closestRound?.errorPct !== null && insights.closestRound?.errorPct !== undefined
+                ? `${insights.closestRound.errorPct.toFixed(1)}%`
+                : '—'}
+            </div>
+            <div className="truncate text-[11px] text-ink-muted">
+              {bestRoundQuestion?.name ?? 'Best accuracy'}
             </div>
           </div>
-          <div>
-            <div className="text-xs text-ink-muted">Average Points / Round</div>
-            <div className="font-mono-tabular mt-1 text-xl font-bold text-ink">
-              {Math.round(result.totalScore / 5).toLocaleString()} pts
+
+          <div className="rounded-xl bg-canvas p-3">
+            <div className="text-xs text-ink-muted">Avg Error / Round</div>
+            <div className="font-mono-tabular mt-1 text-lg font-bold text-ink">
+              {insights.avgErrorPerRound.toFixed(1)}%
             </div>
+            <div className="text-[11px] text-ink-muted">
+              Total: {result.totalErrorPct.toFixed(1)}%
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-canvas p-3">
+            <div className="text-xs text-ink-muted">Best Round Score</div>
+            <div className="font-mono-tabular mt-1 text-lg font-bold text-ink">
+              +{insights.bestRound?.points ?? 0}
+            </div>
+            <div className="text-[11px] text-ink-muted">
+              Avg {Math.round(result.totalScore / 5)} pts/round
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-canvas p-3">
+            <div className="text-xs text-ink-muted">Answer Speed</div>
+            <div className="font-mono-tabular mt-1 flex items-center gap-1 text-lg font-bold text-ink">
+              <Clock className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />
+              <span>{insights.avgAnswerTimeSec.toFixed(1)}s</span>
+            </div>
+            <div className="text-[11px] text-ink-muted">
+              {insights.timeoutCount === 0 ? 'Zero timeouts' : `${insights.timeoutCount} timed out`}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-canvas p-3">
+            <div className="text-xs text-ink-muted">Price Instinct</div>
+            <div className="mt-1 flex items-center gap-1 text-sm font-bold text-ink">
+              <Target className="h-3.5 w-3.5 shrink-0 text-mustard" aria-hidden="true" />
+              <span className="truncate">{insights.biasLabel}</span>
+            </div>
+            <div className="text-[11px] text-ink-muted">Tendency vs retail</div>
           </div>
         </div>
 
@@ -170,6 +389,146 @@ export function ResultsScreen({
           </button>
         </div>
       </div>
+
+      {/* Player Comparison & Score Distribution Graph */}
+      <section className="mt-8 rounded-2xl border border-bazaar bg-surface p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-brand-text">
+              <BarChart3 className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {user.isOnlineVerified
+                  ? 'Live Verified Online Standing'
+                  : 'Demo & Local Cohort Comparison'}
+              </span>
+            </div>
+            <h2 className="mt-1 font-display text-xl font-bold text-ink">
+              {cohortLoading
+                ? 'Calculating player comparison...'
+                : comparison.otherPlayersCount === 0
+                  ? 'You set the benchmark (#1 of 1 run)'
+                  : `Better than ${comparison.beatenCount} of ${comparison.otherPlayersCount} ${
+                      user.isOnlineVerified ? 'online players' : 'demo/local runs'
+                    } (${comparison.betterThanPct}%)`}
+            </h2>
+            <p className="mt-1 text-xs text-ink-muted">
+              {user.isOnlineVerified
+                ? `Real-time comparison across Firestore ${
+                    result.mode === 'daily' ? 'Daily Challenge' : 'All-Time'
+                  } submissions. Current rank: #${comparison.rank} of ${comparison.totalCohort}.`
+                : 'Comparing against local & sample demo players. Sign in with Google to compare against actual online players.'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl border border-bazaar bg-canvas px-4 py-2 text-right">
+              <div className="text-[11px] text-ink-muted">Beat Rate</div>
+              <div className="font-mono-tabular text-xl font-bold text-brand-text">
+                {comparison.betterThanPct}%
+              </div>
+            </div>
+            {!user.isOnlineVerified && (
+              <button
+                type="button"
+                onClick={() => onNavigate('/auth')}
+                className="cursor-pointer rounded-xl bg-brand px-3.5 py-2.5 text-xs font-semibold text-brand-contrast hover:bg-brand-hover whitespace-nowrap"
+              >
+                Sign In for Live Stats
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Visual Score Distribution Bar Chart */}
+        <div className="mt-6 rounded-xl border border-bazaar bg-canvas p-4 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+            <span>Score Distribution ({comparison.totalCohort} total runs)</span>
+            <span className="inline-flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-xs bg-brand" />
+                <span>Your bracket ({result.totalScore.toLocaleString()} pts)</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 rounded-xs bg-mustard/75" />
+                <span>Outperformed</span>
+              </span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-5 items-end gap-3 pt-4" style={{ minHeight: '152px' }}>
+            {comparison.buckets.map((bucket) => {
+              const heightPct =
+                bucket.count === 0
+                  ? 8
+                  : Math.max(18, Math.round((bucket.count / comparison.maxBucketCount) * 100));
+              const barColor = bucket.isUserBucket
+                ? 'bg-brand'
+                : bucket.isLowerThanUser
+                  ? 'bg-mustard/75'
+                  : 'bg-surface-soft border border-bazaar-strong';
+
+              return (
+                <div key={bucket.label} className="flex flex-col items-center gap-2">
+                  <span className="font-mono-tabular text-xs font-semibold text-ink">
+                    {bucket.count}
+                    {bucket.isUserBucket ? ' (You)' : ''}
+                  </span>
+                  <div className="flex h-28 w-full items-end justify-center">
+                    <div
+                      className={`w-full max-w-[56px] rounded-t-lg transition-all duration-300 ${barColor}`}
+                      style={{ height: `${heightPct}%` }}
+                      title={`${bucket.label}: ${bucket.count} players`}
+                    />
+                  </div>
+                  <span
+                    className={`font-mono-tabular text-[11px] ${
+                      bucket.isUserBucket ? 'font-bold text-brand-text' : 'text-ink-muted'
+                    }`}
+                  >
+                    {bucket.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Round-by-Round Points Mini Chart */}
+          <div className="mt-5 border-t border-bazaar pt-4">
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+              <TrendingUp className="h-3.5 w-3.5 text-brand-text" aria-hidden="true" />
+              <span>Round-by-Round Score Trajectory (out of 1,000 pts)</span>
+            </div>
+            <div className="space-y-2">
+              {result.rounds.map((round, idx) => {
+                const q = qMap.get(round.questionId);
+                const pct = Math.max(3, Math.round((round.points / 1000) * 100));
+                return (
+                  <div key={round.questionId} className="grid grid-cols-[72px_1fr_72px] items-center gap-3 text-xs">
+                    <span className="truncate font-medium text-ink-muted">
+                      R{idx + 1} · {q?.category.split(' ')[0] ?? 'Item'}
+                    </span>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-surface-soft">
+                      <div
+                        className={`h-full rounded-full ${
+                          round.points >= 650
+                            ? 'bg-brand'
+                            : round.points >= 350
+                              ? 'bg-mustard'
+                              : 'bg-terracotta'
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="font-mono-tabular text-right font-semibold text-ink">
+                      +{round.points}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Friend Room Live Standings (when played in a room) */}
       {result.mode === 'friends' && sortedRoomPlayers.length > 0 && (

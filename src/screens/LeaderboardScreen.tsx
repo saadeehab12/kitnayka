@@ -22,6 +22,12 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
   const demoEntries = getDemoLeaderboard(scope, todayKey);
 
   useEffect(() => {
+    if (user.isOnlineVerified) {
+      setSourceTab('online');
+    }
+  }, [user.isOnlineVerified]);
+
+  useEffect(() => {
     if (sourceTab !== 'online' || !isFirebaseConfigured) return;
     let active = true;
     setLoading(true);
@@ -115,15 +121,52 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
         {sourceTab === 'demo' ? (
           <span>
             Showing <strong>Demo & Local Rankings</strong> stored in your browser alongside sample
-            demo players. These are separated from verified competitive online rankings.
+            demo players. Sign in with Google to view and compete on live verified online
+            rankings.
           </span>
         ) : (
           <span>
-            Showing <strong>Verified Online Rankings</strong> from Firestore. Note: client-side
-            gameplay is self-reported and intended for friendly community competition.
+            Showing <strong>Live Verified Online Rankings</strong> from Firestore (actual
+            authenticated player runs only — zero demo entries).
           </span>
         )}
       </div>
+
+      {entries.length > 0 && (
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-bazaar bg-surface p-3.5">
+            <div className="text-xs text-ink-muted">
+              {sourceTab === 'online' ? 'Verified Runs' : 'Cohort Runs'}
+            </div>
+            <div className="font-mono-tabular mt-1 text-xl font-bold text-ink">
+              {entries.length}
+            </div>
+          </div>
+          <div className="rounded-xl border border-bazaar bg-surface p-3.5">
+            <div className="text-xs text-ink-muted">Top Score</div>
+            <div className="font-mono-tabular mt-1 text-xl font-bold text-brand-text">
+              {entries[0].totalScore.toLocaleString()}
+            </div>
+          </div>
+          <div className="rounded-xl border border-bazaar bg-surface p-3.5">
+            <div className="text-xs text-ink-muted">Average Score</div>
+            <div className="font-mono-tabular mt-1 text-xl font-bold text-ink">
+              {Math.round(
+                entries.reduce((sum, e) => sum + e.totalScore, 0) / entries.length,
+              ).toLocaleString()}
+            </div>
+          </div>
+          <div className="rounded-xl border border-bazaar bg-surface p-3.5">
+            <div className="text-xs text-ink-muted">Your Best Rank</div>
+            <div className="font-mono-tabular mt-1 text-xl font-bold text-brand-text">
+              {(() => {
+                const idx = entries.findIndex((e) => e.uid === user.uid);
+                return idx >= 0 ? `#${idx + 1} of ${entries.length}` : 'Unranked';
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 rounded-2xl border border-bazaar bg-surface p-4 sm:p-6">
         {sourceTab === 'online' && !isFirebaseConfigured ? (

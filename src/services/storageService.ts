@@ -497,8 +497,8 @@ export async function fetchOnlineLeaderboard(
     const colRef = collection(db, 'leaderboards');
     const q =
       scope === 'daily'
-        ? query(colRef, where('mode', '==', 'daily'), limit(100))
-        : query(colRef, where('mode', 'in', ['daily', 'quick']), limit(100));
+        ? query(colRef, where('mode', '==', 'daily'), limit(250))
+        : query(colRef, where('mode', 'in', ['daily', 'quick']), limit(250));
 
     const snap = await getDocs(q);
     const items: LeaderboardEntry[] = snap.docs

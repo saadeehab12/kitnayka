@@ -508,6 +508,7 @@ export default function App() {
           {route === '/results' &&
             (lastResult ? (
               <ResultsScreen
+                user={effectiveUser}
                 result={lastResult.entry}
                 questions={lastResult.questions}
                 savedOnline={lastResult.savedOnline}

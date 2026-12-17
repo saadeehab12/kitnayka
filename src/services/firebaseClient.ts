@@ -16,14 +16,16 @@ import {
 } from 'firebase/firestore';
 import appletConfig from '../../firebase-applet-config.json';
 
+const env = typeof import.meta !== 'undefined' ? import.meta.env : undefined;
+
 const envConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim() ?? '',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() ?? '',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim() ?? '',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() ?? '',
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() ?? '',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID?.trim() ?? '',
-  firestoreDatabaseId: import.meta.env.VITE_FIREBASE_DATABASE_ID?.trim() ?? '',
+  apiKey: env?.VITE_FIREBASE_API_KEY?.trim() ?? '',
+  authDomain: env?.VITE_FIREBASE_AUTH_DOMAIN?.trim() ?? '',
+  projectId: env?.VITE_FIREBASE_PROJECT_ID?.trim() ?? '',
+  storageBucket: env?.VITE_FIREBASE_STORAGE_BUCKET?.trim() ?? '',
+  messagingSenderId: env?.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() ?? '',
+  appId: env?.VITE_FIREBASE_APP_ID?.trim() ?? '',
+  firestoreDatabaseId: env?.VITE_FIREBASE_DATABASE_ID?.trim() ?? '',
 };
 
 const useEnvOverride = Boolean(envConfig.apiKey && envConfig.projectId && envConfig.appId);

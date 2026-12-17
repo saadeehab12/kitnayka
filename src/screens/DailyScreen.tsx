@@ -30,6 +30,12 @@ export function DailyScreen({ user, dailyAttempt, onStartDaily }: DailyScreenPro
   const demoEntries = getDemoLeaderboard('daily', todayKey);
 
   useEffect(() => {
+    if (user.isOnlineVerified) {
+      setBoardTab('online');
+    }
+  }, [user.isOnlineVerified]);
+
+  useEffect(() => {
     if (boardTab !== 'online' || !isFirebaseConfigured) return;
     let active = true;
     setOnlineLoading(true);
