@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#0B5D3B" />
+  <path
+    d="M16 50V29C16 20.1634 23.1634 13 32 13C40.8366 13 48 20.1634 48 29V50"
+    stroke="#FAF6EE"
+    stroke-width="3.5"
+    stroke-linecap="round"
+  />
+  <path d="M12 50H52" stroke="#D99B16" stroke-width="3.5" stroke-linecap="round" />
+  <text
+    x="32"
+    y="39"
+    text-anchor="middle"
+    fill="#FAF6EE"
+    font-family="Georgia, serif"
+    font-weight="700"
+    font-size="20"
+  >
+    Rs
+  </text>
+</svg>

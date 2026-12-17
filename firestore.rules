@@ -1,0 +1,155 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'city', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'city', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 40
+        && data.createdAt is number
+        && (!('updatedAt' in data) || data.updatedAt is number);
+    }
+
+    function isValidMatchHistory(data, uid, matchId) {
+      return data.keys().hasAll(['id', 'uid', 'displayName', 'city', 'mode', 'categoryFilter', 'totalScore', 'totalErrorPct', 'exactCount', 'completedAt'])
+        && data.keys().hasOnly(['id', 'uid', 'displayName', 'city', 'mode', 'categoryFilter', 'dailyDate', 'roomCode', 'totalScore', 'totalErrorPct', 'exactCount', 'completedAt'])
+        && data.id == matchId
+        && data.uid == uid
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 40
+        && data.mode in ['daily', 'quick', 'friends']
+        && data.categoryFilter is string && data.categoryFilter.size() >= 1 && data.categoryFilter.size() <= 32
+        && (!('dailyDate' in data) || (data.dailyDate is string && data.dailyDate.size() <= 16))
+        && (!('roomCode' in data) || (data.roomCode is string && data.roomCode.size() == 6))
+        && data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 5000
+        && data.totalErrorPct is number && data.totalErrorPct >= 0 && data.totalErrorPct <= 5000
+        && data.exactCount is number && data.exactCount >= 0 && data.exactCount <= 5
+        && data.completedAt is number;
+    }
+
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(uid) && request.auth.uid == uid && isValidProfile(incoming(), uid);
+      allow update: if isSignedIn() && isValidId(uid) && request.auth.uid == uid
+        && isValidProfile(incoming(), uid)
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city', 'updatedAt']);
+      allow delete: if false;
+
+      match /history/{matchId} {
+        allow get: if isSignedIn() && isValidId(uid) && isValidId(matchId) && request.auth.uid == uid;
+        allow list: if isSignedIn() && isValidId(uid) && request.auth.uid == uid && resource.data.uid == request.auth.uid;
+        allow create: if isSignedIn() && isValidId(uid) && isValidId(matchId) && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/users/$(uid))
+          && isValidMatchHistory(incoming(), uid, matchId);
+        allow update, delete: if false;
+      }
+    }
+
+    function isValidDailyAttempt(data, attemptId) {
+      return data.keys().hasAll(['uid', 'dailyDate', 'totalScore', 'totalErrorPct', 'exactCount', 'completedAt'])
+        && data.keys().hasOnly(['uid', 'dailyDate', 'totalScore', 'totalErrorPct', 'exactCount', 'completedAt'])
+        && data.uid == request.auth.uid
+        && data.dailyDate is string && data.dailyDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && attemptId == (request.auth.uid + '_' + data.dailyDate)
+        && data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 5000
+        && data.totalErrorPct is number && data.totalErrorPct >= 0 && data.totalErrorPct <= 5000
+        && data.exactCount is number && data.exactCount >= 0 && data.exactCount <= 5
+        && data.completedAt is number;
+    }
+
+    match /dailyAttempts/{attemptId} {
+      allow get: if isSignedIn() && isValidId(attemptId) && (resource == null || resource.data.uid == request.auth.uid);
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(attemptId) && isValidDailyAttempt(incoming(), attemptId);
+      allow update, delete: if false;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'city', 'mode', 'totalScore', 'totalErrorPct', 'completedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'city', 'mode', 'dailyDate', 'totalScore', 'totalErrorPct', 'completedAt'])
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 40
+        && data.mode in ['daily', 'quick']
+        && (!('dailyDate' in data) || (data.dailyDate is string && data.dailyDate.size() <= 16))
+        && data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 5000
+        && data.totalErrorPct is number && data.totalErrorPct >= 0 && data.totalErrorPct <= 5000
+        && data.completedAt is number;
+    }
+
+    match /leaderboards/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if resource.data.mode in ['daily', 'quick'];
+      allow create: if isSignedIn() && isValidId(entryId) && isValidLeaderboardEntry(incoming());
+      allow update, delete: if false;
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isValidRoom(data, roomCode) {
+      return data.keys().hasAll(['code', 'hostUid', 'hostName', 'categoryFilter', 'status', 'questionIds', 'players', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'hostUid', 'hostName', 'categoryFilter', 'status', 'questionIds', 'players', 'createdAt', 'updatedAt'])
+        && data.code == roomCode
+        && data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 50
+        && data.categoryFilter is string && data.categoryFilter.size() >= 1 && data.categoryFilter.size() <= 32
+        && data.status in ['lobby', 'playing', 'finished']
+        && data.questionIds is list && data.questionIds.size() == 5 && data.questionIds[0] is string
+        && data.players is map && data.players.size() >= 1 && data.players.size() <= 4
+        && data.createdAt is number
+        && data.updatedAt is number;
+    }
+
+    match /rooms/{roomCode} {
+      allow get: if isSignedIn() && isValidRoomCode(roomCode);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidRoomCode(roomCode)
+        && isValidRoom(incoming(), roomCode)
+        && incoming().hostUid == request.auth.uid
+        && incoming().status == 'lobby'
+        && (request.auth.uid in incoming().players);
+      allow update: if isSignedIn()
+        && isValidRoomCode(roomCode)
+        && isValidRoom(incoming(), roomCode)
+        && incoming().code == existing().code
+        && incoming().hostUid == existing().hostUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().questionIds == existing().questionIds
+        && existing().status != 'finished'
+        && (
+          (request.auth.uid == existing().hostUid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'players', 'updatedAt']))
+          || (incoming().diff(existing()).affectedKeys().hasOnly(['players', 'status', 'updatedAt']) && (request.auth.uid in incoming().players))
+        );
+      allow delete: if false;
+    }
+  }
+}
