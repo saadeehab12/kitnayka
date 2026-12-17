@@ -286,7 +286,7 @@ export function GameplayScreen({
                 <button
                   type="button"
                   onClick={onExitGame}
-                  className="cursor-pointer rounded-lg bg-terracotta px-3 py-2 text-xs font-semibold text-white"
+                  className="cursor-pointer rounded-lg bg-[#9E1E1B] px-3 py-2 text-xs font-semibold text-white hover:bg-[#7D1715]"
                 >
                   Confirm Exit
                 </button>

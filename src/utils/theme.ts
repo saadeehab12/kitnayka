@@ -13,22 +13,22 @@ export const SITE_THEMES: SiteThemeMeta[] = [
     id: 'digital-bazaar',
     label: 'Digital Bazaar',
     urdu: 'ڈیجیٹل بازار',
-    description: 'Warm cream & Pakistan emerald',
-    themeColor: '#0B5D3B',
+    description: 'Sunlit market cream, emerald & Minar-e-Pakistan',
+    themeColor: '#0B6B41',
   },
   {
     id: 'lahore-sandstone',
     label: 'Lahore Sandstone',
     urdu: 'لاہور شاہی قلعہ',
-    description: 'Walled City terracotta & brass',
-    themeColor: '#8C2D19',
+    description: 'Royal Walled City arches, lanterns & brass gold',
+    themeColor: '#3A1009',
   },
   {
     id: 'karakoram-night',
     label: 'Karakoram Night',
     urdu: 'قراقرم شب',
-    description: 'Northern pine & chinar gold',
-    themeColor: '#0F1715',
+    description: 'Margalla twilight, Faisal Mosque & chinar gold',
+    themeColor: '#071A1E',
   },
 ];
 

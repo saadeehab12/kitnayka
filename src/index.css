@@ -1,75 +1,129 @@
 @import "tailwindcss";
 
 :root {
-  --kb-canvas: #FAF6EE;
-  --kb-canvas-alt: #F4EEDF;
-  --kb-surface: #FFFDF8;
-  --kb-surface-soft: #EFE7D4;
-  --kb-border: #E5DEC9;
-  --kb-border-strong: #D4CBB3;
-  --kb-brand: #0B5D3B;
-  --kb-brand-hover: #08472D;
-  --kb-brand-text: #0B5D3B;
-  --kb-brand-soft: #E9F3EE;
+  --kb-canvas: #FAF3E3;
+  --kb-canvas-alt: #F2E6CC;
+  --kb-surface: #FFFDF7;
+  --kb-surface-soft: #EDE0C4;
+  --kb-border: #E2D3B1;
+  --kb-border-strong: #CEB98D;
+  --kb-brand: #0B6B41;
+  --kb-brand-hover: #085030;
+  --kb-brand-text: #0B6B41;
+  --kb-brand-soft: #E5F3EC;
   --kb-brand-contrast: #FAF6EE;
   --kb-mustard: #D99B16;
-  --kb-mustard-soft: #FCF3DC;
+  --kb-mustard-soft: #FCF2D6;
   --kb-mustard-text: #7A5305;
-  --kb-terracotta: #B84A2E;
-  --kb-terracotta-soft: #FAECE8;
-  --kb-ink: #1C2420;
-  --kb-ink-muted: #5A554C;
-  --kb-ink-subtle: #433F37;
-  --kb-btn-dark: #1C2420;
+  --kb-terracotta: #9E1E1B;
+  --kb-terracotta-soft: #FAEAE8;
+  --kb-ink: #1A221D;
+  --kb-ink-muted: #524B3F;
+  --kb-ink-subtle: #3B362E;
+  --kb-btn-dark: #1A221D;
   --kb-btn-dark-text: #FAF6EE;
+
+  /* Rich Theme Hero & Jewel Mode Card Tokens */
+  --kb-hero-surface: linear-gradient(180deg, #FBF1DB 0%, #F5E5C3 64%, #ECD7AC 100%);
+  --kb-hero-border: #DCC696;
+  --kb-hero-ink: #1A221D;
+  --kb-hero-muted: #4D4539;
+  --kb-card-daily: linear-gradient(135deg, #0D7A49 0%, #064C2C 100%);
+  --kb-card-daily-ink: #FAF6EE;
+  --kb-card-daily-sub: #D6F0E3;
+  --kb-card-daily-accent: #F6C549;
+  --kb-card-quick: linear-gradient(135deg, #A9231E 0%, #721310 100%);
+  --kb-card-quick-ink: #FFFDF7;
+  --kb-card-quick-sub: #FADBD7;
+  --kb-card-quick-accent: #F6C549;
+  --kb-card-friends: linear-gradient(135deg, #0D7A49 0%, #064C2C 100%);
+  --kb-card-friends-ink: #FAF6EE;
+  --kb-card-friends-sub: #D6F0E3;
+  --kb-card-friends-accent: #F6C549;
 }
 
 [data-theme="lahore-sandstone"] {
-  --kb-canvas: #F9F2EA;
-  --kb-canvas-alt: #EFE3D5;
-  --kb-surface: #FFFBF6;
-  --kb-surface-soft: #EADAC9;
-  --kb-border: #E5D4C3;
-  --kb-border-strong: #D1B9A2;
-  --kb-brand: #8C2D19;
-  --kb-brand-hover: #6D2111;
-  --kb-brand-text: #8C2D19;
-  --kb-brand-soft: #F7E8E4;
-  --kb-brand-contrast: #FFFBF6;
-  --kb-mustard: #C4841D;
-  --kb-mustard-soft: #FBF1DB;
-  --kb-mustard-text: #744908;
-  --kb-terracotta: #B84A2E;
-  --kb-terracotta-soft: #FAECE8;
-  --kb-ink: #241915;
-  --kb-ink-muted: #63524A;
-  --kb-ink-subtle: #4A3B34;
-  --kb-btn-dark: #2B1D18;
-  --kb-btn-dark-text: #FFFBF6;
+  --kb-canvas: #280B07;
+  --kb-canvas-alt: #34100A;
+  --kb-surface: #3E150D;
+  --kb-surface-soft: #501D13;
+  --kb-border: #784222;
+  --kb-border-strong: #A66835;
+  --kb-brand: #E5A524;
+  --kb-brand-hover: #CC8E16;
+  --kb-brand-text: #F6C65B;
+  --kb-brand-soft: #4F2112;
+  --kb-brand-contrast: #240905;
+  --kb-mustard: #F4BC4A;
+  --kb-mustard-soft: #4A240E;
+  --kb-mustard-text: #FAD57E;
+  --kb-terracotta: #E8745B;
+  --kb-terracotta-soft: #4A1912;
+  --kb-ink: #FDF4E7;
+  --kb-ink-muted: #E3C2A3;
+  --kb-ink-subtle: #F2DAC2;
+  --kb-btn-dark: #1E0805;
+  --kb-btn-dark-text: #FDF4E7;
+
+  /* Walled City Royal Haveli Hero & Jewel Mode Cards */
+  --kb-hero-surface: linear-gradient(180deg, #3A1009 0%, #55190F 55%, #300C07 100%);
+  --kb-hero-border: #9E602C;
+  --kb-hero-ink: #FDF4E7;
+  --kb-hero-muted: #EAD0B3;
+  --kb-card-daily: linear-gradient(135deg, #0D6E45 0%, #064128 100%);
+  --kb-card-daily-ink: #FAF6EE;
+  --kb-card-daily-sub: #D6F0E3;
+  --kb-card-daily-accent: #F4BC4A;
+  --kb-card-quick: linear-gradient(135deg, #561C11 0%, #370E08 100%);
+  --kb-card-quick-ink: #FDF4E7;
+  --kb-card-quick-sub: #E5C2A3;
+  --kb-card-quick-accent: #F4BC4A;
+  --kb-card-friends: linear-gradient(135deg, #561C11 0%, #370E08 100%);
+  --kb-card-friends-ink: #FDF4E7;
+  --kb-card-friends-sub: #E5C2A3;
+  --kb-card-friends-accent: #F4BC4A;
 }
 
 [data-theme="karakoram-night"] {
-  --kb-canvas: #0F1715;
-  --kb-canvas-alt: #14201D;
-  --kb-surface: #192623;
-  --kb-surface-soft: #21322E;
-  --kb-border: #2B3E39;
-  --kb-border-strong: #3C544D;
-  --kb-brand: #0E7A50;
-  --kb-brand-hover: #0B6140;
-  --kb-brand-text: #3FD497;
-  --kb-brand-soft: #133428;
-  --kb-brand-contrast: #FAF6EE;
-  --kb-mustard: #E5A93B;
-  --kb-mustard-soft: #2D2514;
-  --kb-mustard-text: #F2C15E;
-  --kb-terracotta: #E06E53;
-  --kb-terracotta-soft: #361C17;
-  --kb-ink: #F3EFE6;
-  --kb-ink-muted: #B4BCAE;
-  --kb-ink-subtle: #D2D8CC;
-  --kb-btn-dark: #243631;
-  --kb-btn-dark-text: #F3EFE6;
+  --kb-canvas: #071A1E;
+  --kb-canvas-alt: #0C252A;
+  --kb-surface: #112E34;
+  --kb-surface-soft: #183D44;
+  --kb-border: #214A52;
+  --kb-border-strong: #326A74;
+  --kb-brand: #0E8255;
+  --kb-brand-hover: #0A6642;
+  --kb-brand-text: #4AE0A4;
+  --kb-brand-soft: #123930;
+  --kb-brand-contrast: #F7FCFA;
+  --kb-mustard: #F2B52C;
+  --kb-mustard-soft: #2E2712;
+  --kb-mustard-text: #FAD068;
+  --kb-terracotta: #EC7B60;
+  --kb-terracotta-soft: #361C18;
+  --kb-ink: #F2F8F6;
+  --kb-ink-muted: #B3CCC7;
+  --kb-ink-subtle: #D5E5E1;
+  --kb-btn-dark: #183D44;
+  --kb-btn-dark-text: #F2F8F6;
+
+  /* Islamabad & Margalla Twilight Hero & Jewel Mode Cards */
+  --kb-hero-surface: linear-gradient(180deg, #08232E 0%, #0B3A45 50%, #0A2224 100%);
+  --kb-hero-border: #285E68;
+  --kb-hero-ink: #F4FAF8;
+  --kb-hero-muted: #C2DCD7;
+  --kb-card-daily: linear-gradient(135deg, #0E7C51 0%, #074C31 100%);
+  --kb-card-daily-ink: #F7FCFA;
+  --kb-card-daily-sub: #D6F2E6;
+  --kb-card-daily-accent: #FAD068;
+  --kb-card-quick: linear-gradient(135deg, #F2B52C 0%, #D18E10 100%);
+  --kb-card-quick-ink: #111C19;
+  --kb-card-quick-sub: #3A2C08;
+  --kb-card-quick-accent: #111C19;
+  --kb-card-friends: linear-gradient(135deg, #0E7C51 0%, #074C31 100%);
+  --kb-card-friends-ink: #F7FCFA;
+  --kb-card-friends-sub: #D6F2E6;
+  --kb-card-friends-accent: #FAD068;
 }
 
 @theme inline {
@@ -153,7 +207,7 @@
 }
 
 .animate-enter {
-  animation: fadeSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

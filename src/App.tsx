@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Navbar, type AppRoute } from './components/Navbar';
 import {
@@ -6,18 +6,7 @@ import {
   getQuestionsByIds,
   getQuickPlayQuestions,
 } from './data/questions';
-import { AuthScreen } from './screens/AuthScreen';
-import { DailyScreen } from './screens/DailyScreen';
-import { FriendsScreen } from './screens/FriendsScreen';
-import { GameplayScreen } from './screens/GameplayScreen';
-import { HomeScreen } from './screens/HomeScreen';
-import { HowToPlayScreen } from './screens/HowToPlayScreen';
 import { LandingScreen } from './screens/LandingScreen';
-import { LeaderboardScreen } from './screens/LeaderboardScreen';
-import { NotFoundScreen } from './screens/NotFoundScreen';
-import { ProfileScreen } from './screens/ProfileScreen';
-import { QuickPlayScreen } from './screens/QuickPlayScreen';
-import { ResultsScreen } from './screens/ResultsScreen';
 import {
   isFirebaseConfigured,
   signOutFirebase,
@@ -49,6 +38,49 @@ import type {
 } from './types/game';
 import { getKarachiDateKey, ROUND_DURATION_SECONDS } from './utils/scoring';
 import { applySiteTheme, getSavedSiteTheme, type SiteTheme } from './utils/theme';
+
+const HomeScreen = lazy(() =>
+  import('./screens/HomeScreen').then((m) => ({ default: m.HomeScreen })),
+);
+const AuthScreen = lazy(() =>
+  import('./screens/AuthScreen').then((m) => ({ default: m.AuthScreen })),
+);
+const DailyScreen = lazy(() =>
+  import('./screens/DailyScreen').then((m) => ({ default: m.DailyScreen })),
+);
+const QuickPlayScreen = lazy(() =>
+  import('./screens/QuickPlayScreen').then((m) => ({ default: m.QuickPlayScreen })),
+);
+const FriendsScreen = lazy(() =>
+  import('./screens/FriendsScreen').then((m) => ({ default: m.FriendsScreen })),
+);
+const GameplayScreen = lazy(() =>
+  import('./screens/GameplayScreen').then((m) => ({ default: m.GameplayScreen })),
+);
+const ResultsScreen = lazy(() =>
+  import('./screens/ResultsScreen').then((m) => ({ default: m.ResultsScreen })),
+);
+const LeaderboardScreen = lazy(() =>
+  import('./screens/LeaderboardScreen').then((m) => ({ default: m.LeaderboardScreen })),
+);
+const ProfileScreen = lazy(() =>
+  import('./screens/ProfileScreen').then((m) => ({ default: m.ProfileScreen })),
+);
+const HowToPlayScreen = lazy(() =>
+  import('./screens/HowToPlayScreen').then((m) => ({ default: m.HowToPlayScreen })),
+);
+const NotFoundScreen = lazy(() =>
+  import('./screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen })),
+);
+
+function ScreenLoader() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6">
+      <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-bazaar-strong border-t-brand" />
+      <p className="mt-3 text-sm font-medium text-ink-muted">Loading KitnayKa?...</p>
+    </div>
+  );
+}
 
 const VALID_ROUTES = new Set<string>([
   '/',
@@ -146,10 +178,13 @@ export default function App() {
     document.title = titles[route] ?? 'KitnayKa?';
   }, [route]);
 
-  // Subscribe to Firebase auth changes when configured
+  // Subscribe to Firebase auth changes; defer server probe so first paint stays instant
   useEffect(() => {
+    let timerId: number | undefined;
     if (isFirebaseConfigured) {
-      void testFirestoreConnection();
+      timerId = window.setTimeout(() => {
+        void testFirestoreConnection();
+      }, 600);
     }
     const unsub = subscribeFirebaseAuth((fbUser) => {
       if (fbUser) {
@@ -162,7 +197,10 @@ export default function App() {
         });
       }
     });
-    return unsub;
+    return () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      unsub();
+    };
   }, []);
 
   // Load history & today's daily attempt whenever effectiveUser changes
@@ -395,14 +433,16 @@ export default function App() {
     }
 
     return (
-      <GameplayScreen
-        session={activeSession}
-        user={effectiveUser}
-        activeRoom={activeRoom}
-        onUpdateSession={handleUpdateSession}
-        onCompleteGame={(completed) => void handleCompleteGame(completed)}
-        onExitGame={handleExitGame}
-      />
+      <Suspense fallback={<ScreenLoader />}>
+        <GameplayScreen
+          session={activeSession}
+          user={effectiveUser}
+          activeRoom={activeRoom}
+          onUpdateSession={handleUpdateSession}
+          onCompleteGame={(completed) => void handleCompleteGame(completed)}
+          onExitGame={handleExitGame}
+        />
+      </Suspense>
     );
   }
 
@@ -413,73 +453,19 @@ export default function App() {
       <main className="flex-1">
         {route === '/' && (
           <LandingScreen
+            theme={siteTheme}
+            onChangeTheme={setSiteTheme}
             onNavigate={navigate}
             onQuickStartCategory={handleStartQuickCategory}
             onStartDaily={() => void handleStartDaily()}
           />
         )}
 
-        {route === '/home' && (
-          <HomeScreen
-            user={effectiveUser}
-            activeSession={activeSession}
-            dailyAttempt={dailyAttempt}
-            history={history}
-            onResumeGame={() => navigate('/play')}
-            onStartDaily={() => void handleStartDaily()}
-            onStartQuickCategory={handleStartQuickCategory}
-            onNavigate={navigate}
-          />
-        )}
-
-        {route === '/auth' && (
-          <AuthScreen
-            onGuestLogin={handleGuestLogin}
-            onOnlineAuthenticated={() => navigate('/home')}
-          />
-        )}
-
-        {route === '/daily' && (
-          <DailyScreen
-            user={effectiveUser}
-            dailyAttempt={dailyAttempt}
-            onStartDaily={() => void handleStartDaily()}
-          />
-        )}
-
-        {route === '/quick-play' && (
-          <QuickPlayScreen onStartQuickPlay={handleStartQuickCategory} />
-        )}
-
-        {route === '/friends' && (
-          <FriendsScreen
-            user={effectiveUser}
-            activeRoom={activeRoom}
-            onSetActiveRoom={setActiveRoom}
-            onLaunchRoomMatch={handleLaunchRoomMatch}
-          />
-        )}
-
-        {route === '/results' &&
-          (lastResult ? (
-            <ResultsScreen
-              result={lastResult.entry}
-              questions={lastResult.questions}
-              savedOnline={lastResult.savedOnline}
-              saveError={lastResult.saveError}
-              activeRoom={activeRoom}
-              onPlayAgain={() => {
-                if (lastResult.entry.mode === 'friends') {
-                  setActiveRoom(null);
-                  navigate('/friends');
-                } else {
-                  handleStartQuickCategory(lastResult.entry.categoryFilter);
-                }
-              }}
-              onNavigate={navigate}
-            />
-          ) : (
+        <Suspense fallback={<ScreenLoader />}>
+          {route === '/home' && (
             <HomeScreen
+              theme={siteTheme}
+              onChangeTheme={setSiteTheme}
               user={effectiveUser}
               activeSession={activeSession}
               dailyAttempt={dailyAttempt}
@@ -489,23 +475,85 @@ export default function App() {
               onStartQuickCategory={handleStartQuickCategory}
               onNavigate={navigate}
             />
-          ))}
+          )}
 
-        {route === '/leaderboard' && <LeaderboardScreen user={effectiveUser} />}
+          {route === '/auth' && (
+            <AuthScreen
+              onGuestLogin={handleGuestLogin}
+              onOnlineAuthenticated={() => navigate('/home')}
+            />
+          )}
 
-        {route === '/profile' && (
-          <ProfileScreen
-            user={effectiveUser}
-            history={history}
-            onUpdateProfile={handleUpdateProfile}
-            onSignOut={handleSignOut}
-            onNavigate={navigate}
-          />
-        )}
+          {route === '/daily' && (
+            <DailyScreen
+              user={effectiveUser}
+              dailyAttempt={dailyAttempt}
+              onStartDaily={() => void handleStartDaily()}
+            />
+          )}
 
-        {route === '/how-to-play' && <HowToPlayScreen onNavigate={navigate} />}
+          {route === '/quick-play' && (
+            <QuickPlayScreen onStartQuickPlay={handleStartQuickCategory} />
+          )}
 
-        {route === '/404' && <NotFoundScreen onNavigate={navigate} />}
+          {route === '/friends' && (
+            <FriendsScreen
+              user={effectiveUser}
+              activeRoom={activeRoom}
+              onSetActiveRoom={setActiveRoom}
+              onLaunchRoomMatch={handleLaunchRoomMatch}
+            />
+          )}
+
+          {route === '/results' &&
+            (lastResult ? (
+              <ResultsScreen
+                result={lastResult.entry}
+                questions={lastResult.questions}
+                savedOnline={lastResult.savedOnline}
+                saveError={lastResult.saveError}
+                activeRoom={activeRoom}
+                onPlayAgain={() => {
+                  if (lastResult.entry.mode === 'friends') {
+                    setActiveRoom(null);
+                    navigate('/friends');
+                  } else {
+                    handleStartQuickCategory(lastResult.entry.categoryFilter);
+                  }
+                }}
+                onNavigate={navigate}
+              />
+            ) : (
+              <HomeScreen
+                theme={siteTheme}
+                onChangeTheme={setSiteTheme}
+                user={effectiveUser}
+                activeSession={activeSession}
+                dailyAttempt={dailyAttempt}
+                history={history}
+                onResumeGame={() => navigate('/play')}
+                onStartDaily={() => void handleStartDaily()}
+                onStartQuickCategory={handleStartQuickCategory}
+                onNavigate={navigate}
+              />
+            ))}
+
+          {route === '/leaderboard' && <LeaderboardScreen user={effectiveUser} />}
+
+          {route === '/profile' && (
+            <ProfileScreen
+              user={effectiveUser}
+              history={history}
+              onUpdateProfile={handleUpdateProfile}
+              onSignOut={handleSignOut}
+              onNavigate={navigate}
+            />
+          )}
+
+          {route === '/how-to-play' && <HowToPlayScreen onNavigate={navigate} />}
+
+          {route === '/404' && <NotFoundScreen onNavigate={navigate} />}
+        </Suspense>
       </main>
 
       <Footer theme={siteTheme} onChangeTheme={setSiteTheme} onNavigate={navigate} />
