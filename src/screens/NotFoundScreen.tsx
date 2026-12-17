@@ -8,11 +8,11 @@ interface NotFoundScreenProps {
 export function NotFoundScreen({ onNavigate }: NotFoundScreenProps) {
   return (
     <div className="mx-auto flex min-h-[65vh] max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
-      <div className="font-mono-tabular text-sm font-semibold text-[#0B5D3B]">404</div>
-      <h1 className="mt-2 font-display text-3xl font-bold text-[#1C2420] sm:text-4xl">
+      <div className="font-mono-tabular text-sm font-semibold text-brand-text">404</div>
+      <h1 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">
         This bazaar stall doesn’t exist
       </h1>
-      <p className="mt-3 text-sm leading-relaxed text-[#5A554C]">
+      <p className="mt-3 text-sm leading-relaxed text-ink-muted">
         The page you’re looking for may have moved or the link is misspelled. Head back to the main
         dashboard to start a match.
       </p>
@@ -20,7 +20,7 @@ export function NotFoundScreen({ onNavigate }: NotFoundScreenProps) {
         <button
           type="button"
           onClick={() => onNavigate('/home')}
-          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-[#0B5D3B] px-5 text-sm font-semibold text-[#FAF6EE] hover:bg-[#08472D]"
+          className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-brand-contrast hover:bg-brand-hover"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Go to Home Dashboard</span>
@@ -28,7 +28,7 @@ export function NotFoundScreen({ onNavigate }: NotFoundScreenProps) {
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          className="inline-flex h-11 cursor-pointer items-center rounded-xl border border-[#D4CBB3] bg-[#FFFDF8] px-5 text-sm font-semibold text-[#1C2420] hover:border-[#0B5D3B]"
+          className="inline-flex h-11 cursor-pointer items-center rounded-xl border border-bazaar-strong bg-surface px-5 text-sm font-semibold text-ink hover:border-brand"
         >
           Landing Page
         </button>

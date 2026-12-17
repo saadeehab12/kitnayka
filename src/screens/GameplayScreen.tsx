@@ -19,6 +19,7 @@ import {
   playGameTone,
   ROUND_DURATION_SECONDS,
   setSoundMuted,
+  subscribeSoundMuted,
   validateGuessInput,
 } from '../utils/scoring';
 
@@ -53,11 +54,17 @@ export function GameplayScreen({
 
   const inputRef = useRef<HTMLInputElement>(null);
   const lockSubmitRef = useRef(false);
+  const lastTickSecondRef = useRef<number | null>(null);
 
-  // Reset input and lock whenever round or phase enters PLAYING
+  useEffect(() => {
+    return subscribeSoundMuted(setMuted);
+  }, []);
+
+  // Reset input, lock, and tick tracker whenever round or phase enters PLAYING
   useEffect(() => {
     if (session.phase === 'PLAYING') {
       lockSubmitRef.current = false;
+      lastTickSecondRef.current = null;
       setGuessRaw('');
       setInputError(null);
       setSecondsLeft(Math.max(0, Math.ceil((session.roundDeadlineAt - Date.now()) / 1000)));
@@ -117,7 +124,7 @@ export function GameplayScreen({
     [currentQuestion, onUpdateSession, session],
   );
 
-  // Countdown tick & automatic timeout handling (survives refresh via roundDeadlineAt)
+  // Countdown tick & automatic timeout handling (plays once per second)
   useEffect(() => {
     if (session.phase !== 'PLAYING') return;
 
@@ -125,16 +132,23 @@ export function GameplayScreen({
       const msLeft = session.roundDeadlineAt - Date.now();
       const secs = Math.max(0, Math.ceil(msLeft / 1000));
       setSecondsLeft(secs);
-      if (secs <= 3 && secs > 0) {
-        playGameTone('tick');
+
+      if (secs > 0 && lastTickSecondRef.current !== secs) {
+        lastTickSecondRef.current = secs;
+        if (secs <= 5) {
+          playGameTone('tickUrgent');
+        } else if (secs < ROUND_DURATION_SECONDS) {
+          playGameTone('tick');
+        }
       }
+
       if (msLeft <= 0) {
         commitRoundResult(null, true);
       }
     };
 
     tick();
-    const id = window.setInterval(tick, 250);
+    const id = window.setInterval(tick, 200);
     return () => window.clearInterval(id);
   }, [session.phase, session.roundDeadlineAt, commitRoundResult]);
 
@@ -165,6 +179,7 @@ export function GameplayScreen({
       return;
     }
 
+    playGameTone('roundVictory');
     const now = Date.now();
     onUpdateSession({
       ...session,
@@ -179,6 +194,9 @@ export function GameplayScreen({
     const next = !muted;
     setMuted(next);
     setSoundMuted(next);
+    if (!next) {
+      playGameTone('good');
+    }
   };
 
   const revealEval = useMemo(() => {
@@ -193,11 +211,11 @@ export function GameplayScreen({
   if (!currentQuestion) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <p className="text-base text-[#5A554C]">Unable to load round question.</p>
+        <p className="text-base text-ink-muted">Unable to load round question.</p>
         <button
           type="button"
           onClick={onExitGame}
-          className="mt-4 cursor-pointer rounded-lg bg-[#0B5D3B] px-5 py-2.5 text-sm font-semibold text-[#FAF6EE]"
+          className="mt-4 cursor-pointer rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-contrast"
         >
           Return Home
         </button>
@@ -217,29 +235,29 @@ export function GameplayScreen({
   const roomPlayers = activeRoom ? Object.values(activeRoom.players) : [];
 
   return (
-    <div className="min-h-screen bg-[#FAF6EE] px-4 py-4 sm:px-6 sm:py-6">
+    <div className="min-h-screen bg-canvas px-4 py-4 sm:px-6 sm:py-6">
       <div className="mx-auto max-w-3xl">
         {/* Focused Distraction-Free HUD */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5DEC9] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bazaar pb-4">
           <div className="flex items-center gap-3">
-            <span className="font-display text-lg font-bold text-[#0B5D3B]">KitnayKa?</span>
-            <span aria-hidden="true" className="text-[#C8BFA8]">
+            <span className="font-display text-lg font-bold text-brand-text">KitnayKa?</span>
+            <span aria-hidden="true" className="text-bazaar-strong">
               ·
             </span>
-            <span className="text-sm font-medium text-[#5A554C]">{modeTitle}</span>
+            <span className="text-sm font-medium text-ink-muted">{modeTitle}</span>
           </div>
 
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <div className="text-xs text-[#5A554C]">Round</div>
-              <div className="font-mono-tabular text-sm font-semibold text-[#1C2420]">
+              <div className="text-xs text-ink-muted">Round</div>
+              <div className="font-mono-tabular text-sm font-semibold text-ink">
                 {session.currentRoundIndex + 1} / {session.questions.length}
               </div>
             </div>
 
             <div className="text-right">
-              <div className="text-xs text-[#5A554C]">Score</div>
-              <div className="font-mono-tabular text-sm font-semibold text-[#0B5D3B]">
+              <div className="text-xs text-ink-muted">Score</div>
+              <div className="font-mono-tabular text-sm font-semibold text-brand-text">
                 {session.totalScore.toLocaleString()} pts
               </div>
             </div>
@@ -248,7 +266,7 @@ export function GameplayScreen({
               type="button"
               onClick={toggleMute}
               aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#E5DEC9] bg-[#FFFDF8] text-[#5A554C] transition-colors hover:border-[#0B5D3B] hover:text-[#0B5D3B]"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-bazaar bg-surface text-ink-muted transition-colors hover:border-brand hover:text-brand-text"
             >
               {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             </button>
@@ -258,7 +276,7 @@ export function GameplayScreen({
                 type="button"
                 onClick={() => setConfirmExit(true)}
                 aria-label="Exit game"
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#FFFDF8] px-3 text-xs font-medium text-[#5A554C] transition-colors hover:border-[#B84A2E] hover:text-[#B84A2E]"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-bazaar bg-surface px-3 text-xs font-medium text-ink-muted transition-colors hover:border-terracotta hover:text-terracotta"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>Exit</span>
@@ -268,14 +286,14 @@ export function GameplayScreen({
                 <button
                   type="button"
                   onClick={onExitGame}
-                  className="cursor-pointer rounded-lg bg-[#B84A2E] px-3 py-2 text-xs font-semibold text-white"
+                  className="cursor-pointer rounded-lg bg-terracotta px-3 py-2 text-xs font-semibold text-white"
                 >
                   Confirm Exit
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmExit(false)}
-                  className="cursor-pointer rounded-lg border border-[#E5DEC9] bg-[#FFFDF8] px-2.5 py-2 text-xs font-medium text-[#5A554C]"
+                  className="cursor-pointer rounded-lg border border-bazaar bg-surface px-2.5 py-2 text-xs font-medium text-ink-muted"
                 >
                   Stay
                 </button>
@@ -287,22 +305,22 @@ export function GameplayScreen({
         {/* Countdown Progress Bar */}
         <div className="mt-4">
           <div className="mb-1.5 flex items-center justify-between text-xs font-medium">
-            <span className="text-[#5A554C]">
-              Player: <strong className="text-[#1C2420]">{user.displayName}</strong>
+            <span className="text-ink-muted">
+              Player: <strong className="text-ink">{user.displayName}</strong>
             </span>
             <span
               className={`font-mono-tabular inline-flex items-center gap-1.5 font-semibold ${
-                timerUrgent ? 'text-[#B84A2E]' : 'text-[#0B5D3B]'
+                timerUrgent ? 'text-terracotta' : 'text-brand-text'
               }`}
             >
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {session.phase === 'PLAYING' ? `${secondsLeft}s remaining` : 'Round locked'}
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[#E8E0CC]">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-soft">
             <div
               className={`h-full transition-all duration-200 ${
-                timerUrgent ? 'bg-[#B84A2E]' : 'bg-[#0B5D3B]'
+                timerUrgent ? 'bg-terracotta' : 'bg-brand'
               }`}
               style={{
                 width: `${session.phase === 'PLAYING' ? progressPct : 0}%`,
@@ -320,21 +338,21 @@ export function GameplayScreen({
         {session.phase === 'PLAYING' ? (
           <form
             onSubmit={handleSubmitGuess}
-            className="mt-6 rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-5 sm:p-6"
+            className="mt-6 rounded-2xl border border-bazaar bg-surface p-5 sm:p-6"
           >
             <label
               htmlFor="pkr-guess-input"
-              className="block font-display text-lg font-semibold text-[#1C2420]"
+              className="block font-display text-lg font-semibold text-ink"
             >
               What is the price in Pakistani Rupees (PKR)?
             </label>
-            <p className="mt-1 text-xs text-[#5A554C]">
+            <p className="mt-1 text-xs text-ink-muted">
               One guess per round. Enter whole rupees without currency symbols.
             </p>
 
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
-                <span className="font-mono-tabular pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-lg font-semibold text-[#5A554C]">
+                <span className="font-mono-tabular pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-lg font-semibold text-ink-muted">
                   Rs.
                 </span>
                 <input
@@ -349,13 +367,13 @@ export function GameplayScreen({
                     setGuessRaw(e.target.value.replace(/[^\d,]/g, ''));
                     if (inputError) setInputError(null);
                   }}
-                  className="font-mono-tabular h-14 w-full rounded-xl border border-[#D4CBB3] bg-[#FAF6EE] pr-4 pl-14 text-2xl font-bold text-[#1C2420] placeholder:text-[#A49C8B] focus:border-[#0B5D3B] focus:bg-[#FFFDF8] focus:outline-none"
+                  className="font-mono-tabular h-14 w-full rounded-xl border border-bazaar-strong bg-canvas pr-4 pl-14 text-2xl font-bold text-ink placeholder:text-ink-muted/60 focus:border-brand focus:bg-surface focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex h-14 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B5D3B] px-7 text-base font-semibold text-[#FAF6EE] transition-colors hover:bg-[#08472D] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5D3B]"
+                className="inline-flex h-14 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-7 text-base font-semibold text-brand-contrast transition-colors hover:bg-brand-hover whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 <span>Lock Price</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -365,7 +383,7 @@ export function GameplayScreen({
             {inputError && (
               <p
                 role="alert"
-                className="mt-3 flex items-center gap-1.5 text-sm font-medium text-[#B84A2E]"
+                className="mt-3 flex items-center gap-1.5 text-sm font-medium text-terracotta"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{inputError}</span>
@@ -375,61 +393,61 @@ export function GameplayScreen({
         ) : (
           revealEval &&
           currentAnswer && (
-            <div className="mt-6 animate-enter rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-5 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5DEC9] pb-4">
+            <div className="mt-6 animate-enter rounded-2xl border border-bazaar bg-surface p-5 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-bazaar pb-4">
                 <div>
                   <div className="flex items-center gap-2">
                     {revealEval.tier === 'timeout' ? (
-                      <AlertCircle className="h-5 w-5 text-[#B84A2E]" aria-hidden="true" />
+                      <AlertCircle className="h-5 w-5 text-terracotta" aria-hidden="true" />
                     ) : (
                       <CheckCircle2
                         className={`h-5 w-5 ${
-                          revealEval.points >= 600 ? 'text-[#0B5D3B]' : 'text-[#D99B16]'
+                          revealEval.points >= 600 ? 'text-brand-text' : 'text-mustard'
                         }`}
                         aria-hidden="true"
                       />
                     )}
-                    <h3 className="font-display text-xl font-bold text-[#1C2420]">
+                    <h3 className="font-display text-xl font-bold text-ink">
                       {revealEval.tierLabel}
                     </h3>
                   </div>
-                  <p className="mt-1 text-sm text-[#5A554C]">{revealEval.feedbackNote}</p>
+                  <p className="mt-1 text-sm text-ink-muted">{revealEval.feedbackNote}</p>
                 </div>
 
                 <div className="text-right">
-                  <div className="text-xs font-medium text-[#5A554C]">Round Points</div>
-                  <div className="font-mono-tabular text-2xl font-bold text-[#0B5D3B]">
+                  <div className="text-xs font-medium text-ink-muted">Round Points</div>
+                  <div className="font-mono-tabular text-2xl font-bold text-brand-text">
                     +{revealEval.points.toLocaleString()} pts
                   </div>
                 </div>
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-xl bg-[#FAF6EE] p-3.5">
-                  <div className="text-xs font-medium text-[#5A554C]">Reference Price</div>
-                  <div className="font-mono-tabular mt-1 text-xl font-bold text-[#0B5D3B]">
+                <div className="rounded-xl bg-canvas p-3.5">
+                  <div className="text-xs font-medium text-ink-muted">Reference Price</div>
+                  <div className="font-mono-tabular mt-1 text-xl font-bold text-brand-text">
                     {formatPkr(currentQuestion.referencePricePkr)}
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#FAF6EE] p-3.5">
-                  <div className="text-xs font-medium text-[#5A554C]">Your Guess</div>
-                  <div className="font-mono-tabular mt-1 text-xl font-bold text-[#1C2420]">
+                <div className="rounded-xl bg-canvas p-3.5">
+                  <div className="text-xs font-medium text-ink-muted">Your Guess</div>
+                  <div className="font-mono-tabular mt-1 text-xl font-bold text-ink">
                     {currentAnswer.guessPkr ? formatPkr(currentAnswer.guessPkr) : 'Timed Out'}
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#FAF6EE] p-3.5">
-                  <div className="text-xs font-medium text-[#5A554C]">Percentage Error</div>
-                  <div className="font-mono-tabular mt-1 text-xl font-bold text-[#1C2420]">
+                <div className="rounded-xl bg-canvas p-3.5">
+                  <div className="text-xs font-medium text-ink-muted">Percentage Error</div>
+                  <div className="font-mono-tabular mt-1 text-xl font-bold text-ink">
                     {formatErrorPct(currentAnswer.errorPct)}
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DEC9] pt-4 text-xs text-[#5A554C]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-bazaar pt-4 text-xs text-ink-muted">
                 <div className="flex items-start gap-1.5">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B5D3B]" aria-hidden="true" />
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-text" aria-hidden="true" />
                   <span>
                     {currentQuestion.referenceDate} · {currentQuestion.sourceInfo}
                   </span>
@@ -440,7 +458,7 @@ export function GameplayScreen({
                 <button
                   type="button"
                   onClick={handleAdvanceRound}
-                  className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-[#0B5D3B] px-6 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#08472D] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5D3B]"
+                  className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-brand px-6 text-sm font-semibold text-brand-contrast transition-colors hover:bg-brand-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
                   <span>
                     {session.currentRoundIndex + 1 >= session.questions.length
@@ -456,8 +474,8 @@ export function GameplayScreen({
 
         {/* Live Friend Room Progress Strip (only during Friend Room mode) */}
         {session.mode === 'friends' && roomPlayers.length > 0 && (
-          <div className="mt-6 rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-4">
-            <div className="mb-2 flex items-center justify-between text-xs font-medium text-[#5A554C]">
+          <div className="mt-6 rounded-2xl border border-bazaar bg-surface p-4">
+            <div className="mb-2 flex items-center justify-between text-xs font-medium text-ink-muted">
               <span>Room {activeRoom?.code} Live Progress</span>
               <span>{activeRoom?.isDemo ? 'Local Demo Room' : 'Online Synced'}</span>
             </div>
@@ -465,12 +483,12 @@ export function GameplayScreen({
               {roomPlayers.map((p) => (
                 <div
                   key={p.uid}
-                  className="flex items-center justify-between rounded-lg bg-[#FAF6EE] px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-lg bg-canvas px-3 py-2 text-xs"
                 >
-                  <span className="truncate font-semibold text-[#1C2420]">
+                  <span className="truncate font-semibold text-ink">
                     {p.displayName} ({p.roundsCompleted}/5)
                   </span>
-                  <span className="font-mono-tabular font-semibold text-[#0B5D3B]">
+                  <span className="font-mono-tabular font-semibold text-brand-text">
                     {p.totalScore.toLocaleString()} pts
                   </span>
                 </div>

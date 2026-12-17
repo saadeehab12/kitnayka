@@ -48,6 +48,7 @@ import type {
   UserProfile,
 } from './types/game';
 import { getKarachiDateKey, ROUND_DURATION_SECONDS } from './utils/scoring';
+import { applySiteTheme, getSavedSiteTheme, type SiteTheme } from './utils/theme';
 
 const VALID_ROUTES = new Set<string>([
   '/',
@@ -83,6 +84,8 @@ export default function App() {
     normalizePath(typeof window !== 'undefined' ? window.location.pathname : '/'),
   );
 
+  const [siteTheme, setSiteTheme] = useState<SiteTheme>(() => getSavedSiteTheme());
+
   const [explicitUser, setExplicitUser] = useState<UserProfile | null>(() =>
     getStoredGuestProfile(),
   );
@@ -101,6 +104,11 @@ export default function App() {
   const [history, setHistory] = useState<GameHistoryEntry[]>([]);
 
   const effectiveUser = explicitUser ?? DEFAULT_FALLBACK_GUEST;
+
+  // Apply Pakistani site theme on mount and changes
+  useEffect(() => {
+    applySiteTheme(siteTheme);
+  }, [siteTheme]);
 
   const navigate = useCallback((nextPath: AppRoute) => {
     setRoute(nextPath);
@@ -237,7 +245,6 @@ export default function App() {
 
   const handleLaunchRoomMatch = useCallback(
     (room: FriendRoom) => {
-      // Avoid relaunching if already inside this room's active session
       if (activeSession?.mode === 'friends' && activeSession.roomCode === room.code) {
         if (route !== '/play' && activeSession.phase !== 'FINISHED') {
           navigate('/play');
@@ -294,11 +301,9 @@ export default function App() {
         isDemo: !effectiveUser.isOnlineVerified,
       };
 
-      // Clear active in-progress session
       setActiveSession(null);
       saveActiveSession(null);
 
-      // Update Friend Room final completion
       if (completed.mode === 'friends' && completed.roomCode) {
         const isDemoRoom = activeRoom?.isDemo ?? !effectiveUser.isOnlineVerified;
         await updateFriendRoomProgress(completed.roomCode, isDemoRoom, {
@@ -358,33 +363,33 @@ export default function App() {
   if (route === '/play') {
     if (!activeSession) {
       return (
-        <div className="min-h-screen bg-[#FAF6EE]">
+        <div className="min-h-screen bg-canvas">
           <Navbar currentPath={route} user={explicitUser} onNavigate={navigate} />
           <div className="mx-auto max-w-xl px-4 py-16 text-center">
-            <h1 className="font-display text-2xl font-bold text-[#1C2420]">
+            <h1 className="font-display text-2xl font-bold text-ink">
               No active match found
             </h1>
-            <p className="mt-2 text-sm text-[#5A554C]">
+            <p className="mt-2 text-sm text-ink-muted">
               Start a Quick Play match or today’s Daily Challenge to enter the arena.
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <button
                 type="button"
                 onClick={() => navigate('/quick-play')}
-                className="cursor-pointer rounded-xl bg-[#0B5D3B] px-5 py-2.5 text-sm font-semibold text-[#FAF6EE]"
+                className="cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-brand-contrast"
               >
                 Choose Quick Play
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/daily')}
-                className="cursor-pointer rounded-xl border border-[#D4CBB3] bg-[#FFFDF8] px-5 py-2.5 text-sm font-semibold text-[#1C2420]"
+                className="cursor-pointer rounded-xl border border-bazaar-strong bg-surface px-5 py-2.5 text-sm font-semibold text-ink"
               >
                 Daily Challenge
               </button>
             </div>
           </div>
-          <Footer onNavigate={navigate} />
+          <Footer theme={siteTheme} onChangeTheme={setSiteTheme} onNavigate={navigate} />
         </div>
       );
     }
@@ -402,7 +407,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF6EE]">
+    <div className="flex min-h-screen flex-col bg-canvas">
       <Navbar currentPath={route} user={explicitUser} onNavigate={navigate} />
 
       <main className="flex-1">
@@ -503,7 +508,7 @@ export default function App() {
         {route === '/404' && <NotFoundScreen onNavigate={navigate} />}
       </main>
 
-      <Footer onNavigate={navigate} />
+      <Footer theme={siteTheme} onChangeTheme={setSiteTheme} onNavigate={navigate} />
     </div>
   );
 }

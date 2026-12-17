@@ -1,40 +1,121 @@
 @import "tailwindcss";
 
-@theme {
+:root {
+  --kb-canvas: #FAF6EE;
+  --kb-canvas-alt: #F4EEDF;
+  --kb-surface: #FFFDF8;
+  --kb-surface-soft: #EFE7D4;
+  --kb-border: #E5DEC9;
+  --kb-border-strong: #D4CBB3;
+  --kb-brand: #0B5D3B;
+  --kb-brand-hover: #08472D;
+  --kb-brand-text: #0B5D3B;
+  --kb-brand-soft: #E9F3EE;
+  --kb-brand-contrast: #FAF6EE;
+  --kb-mustard: #D99B16;
+  --kb-mustard-soft: #FCF3DC;
+  --kb-mustard-text: #7A5305;
+  --kb-terracotta: #B84A2E;
+  --kb-terracotta-soft: #FAECE8;
+  --kb-ink: #1C2420;
+  --kb-ink-muted: #5A554C;
+  --kb-ink-subtle: #433F37;
+  --kb-btn-dark: #1C2420;
+  --kb-btn-dark-text: #FAF6EE;
+}
+
+[data-theme="lahore-sandstone"] {
+  --kb-canvas: #F9F2EA;
+  --kb-canvas-alt: #EFE3D5;
+  --kb-surface: #FFFBF6;
+  --kb-surface-soft: #EADAC9;
+  --kb-border: #E5D4C3;
+  --kb-border-strong: #D1B9A2;
+  --kb-brand: #8C2D19;
+  --kb-brand-hover: #6D2111;
+  --kb-brand-text: #8C2D19;
+  --kb-brand-soft: #F7E8E4;
+  --kb-brand-contrast: #FFFBF6;
+  --kb-mustard: #C4841D;
+  --kb-mustard-soft: #FBF1DB;
+  --kb-mustard-text: #744908;
+  --kb-terracotta: #B84A2E;
+  --kb-terracotta-soft: #FAECE8;
+  --kb-ink: #241915;
+  --kb-ink-muted: #63524A;
+  --kb-ink-subtle: #4A3B34;
+  --kb-btn-dark: #2B1D18;
+  --kb-btn-dark-text: #FFFBF6;
+}
+
+[data-theme="karakoram-night"] {
+  --kb-canvas: #0F1715;
+  --kb-canvas-alt: #14201D;
+  --kb-surface: #192623;
+  --kb-surface-soft: #21322E;
+  --kb-border: #2B3E39;
+  --kb-border-strong: #3C544D;
+  --kb-brand: #0E7A50;
+  --kb-brand-hover: #0B6140;
+  --kb-brand-text: #3FD497;
+  --kb-brand-soft: #133428;
+  --kb-brand-contrast: #FAF6EE;
+  --kb-mustard: #E5A93B;
+  --kb-mustard-soft: #2D2514;
+  --kb-mustard-text: #F2C15E;
+  --kb-terracotta: #E06E53;
+  --kb-terracotta-soft: #361C17;
+  --kb-ink: #F3EFE6;
+  --kb-ink-muted: #B4BCAE;
+  --kb-ink-subtle: #D2D8CC;
+  --kb-btn-dark: #243631;
+  --kb-btn-dark-text: #F3EFE6;
+}
+
+@theme inline {
   --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
 
-  --color-cream: #FAF6EE;
-  --color-cream-dark: #F2EBD9;
-  --color-ivory: #FFFDF8;
-  --color-bazaar-border: #E5DEC9;
-  --color-emerald-brand: #0B5D3B;
-  --color-emerald-brand-hover: #08472D;
-  --color-emerald-soft: #E9F3EE;
-  --color-mustard: #D99B16;
-  --color-mustard-soft: #FCF3DC;
-  --color-terracotta: #B84A2E;
-  --color-terracotta-soft: #FAECE8;
-  --color-ink: #1C2420;
-  --color-ink-muted: #5A554C;
+  --color-canvas: var(--kb-canvas);
+  --color-canvas-alt: var(--kb-canvas-alt);
+  --color-surface: var(--kb-surface);
+  --color-surface-soft: var(--kb-surface-soft);
+  --color-bazaar: var(--kb-border);
+  --color-bazaar-strong: var(--kb-border-strong);
+  --color-brand: var(--kb-brand);
+  --color-brand-hover: var(--kb-brand-hover);
+  --color-brand-text: var(--kb-brand-text);
+  --color-brand-soft: var(--kb-brand-soft);
+  --color-brand-contrast: var(--kb-brand-contrast);
+  --color-mustard: var(--kb-mustard);
+  --color-mustard-soft: var(--kb-mustard-soft);
+  --color-mustard-text: var(--kb-mustard-text);
+  --color-terracotta: var(--kb-terracotta);
+  --color-terracotta-soft: var(--kb-terracotta-soft);
+  --color-ink: var(--kb-ink);
+  --color-ink-muted: var(--kb-ink-muted);
+  --color-ink-subtle: var(--kb-ink-subtle);
+  --color-btn-dark: var(--kb-btn-dark);
+  --color-btn-dark-text: var(--kb-btn-dark-text);
 }
 
 @layer base {
   html {
-    background-color: #FAF6EE;
-    color: #1C2420;
+    background-color: var(--kb-canvas);
+    color: var(--kb-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #FAF6EE;
-    color: #1C2420;
+    background-color: var(--kb-canvas);
+    color: var(--kb-ink);
   }
 
   h1, h2, h3, h4 {
@@ -58,12 +139,6 @@
 .font-urdu {
   font-family: var(--font-urdu);
   line-height: 1.9;
-}
-
-/* Subtle Digital Bazaar architectural arch motif */
-.bazaar-arch-top {
-  border-top-left-radius: 9999px;
-  border-top-right-radius: 9999px;
 }
 
 @keyframes fadeSlideUp {

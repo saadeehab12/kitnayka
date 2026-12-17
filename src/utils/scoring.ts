@@ -173,9 +173,10 @@ export function formatReadableDate(dateKey: string): string {
 }
 
 // =========================================================================
-// Gentle Web Audio API feedback (respects mute preference)
+// Web Audio API Sound Effects (with global reactive mute state)
 // =========================================================================
 const MUTE_KEY = 'kitnayka_sound_muted_v1';
+const SOUND_EVENT = 'kitnayka-sound-changed';
 let audioCtx: AudioContext | null = null;
 
 export function isSoundMuted(): boolean {
@@ -192,14 +193,37 @@ export function setSoundMuted(muted: boolean): void {
   } catch {
     // ignore storage errors
   }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: { muted } }));
+  }
 }
 
-export function playGameTone(
-  kind: 'exact' | 'good' | 'far' | 'timeout' | 'tick' | 'finish',
-): void {
+export function subscribeSoundMuted(listener: (muted: boolean) => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handler = (e: Event) => {
+    const custom = e as CustomEvent<{ muted: boolean }>;
+    listener(Boolean(custom.detail?.muted));
+  };
+  window.addEventListener(SOUND_EVENT, handler);
+  return () => window.removeEventListener(SOUND_EVENT, handler);
+}
+
+export type SoundEffectKind =
+  | 'exact'
+  | 'good'
+  | 'far'
+  | 'timeout'
+  | 'tick'
+  | 'tickUrgent'
+  | 'roundVictory'
+  | 'finish';
+
+export function playGameTone(kind: SoundEffectKind): void {
   if (isSoundMuted()) return;
   if (typeof window === 'undefined') return;
-  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const Ctx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctx) return;
 
   try {
@@ -211,49 +235,75 @@ export function playGameTone(
     }
     const now = audioCtx.currentTime;
 
-    const playNote = (freq: number, startOffset: number, duration: number, gainVal = 0.06) => {
+    const playNote = (
+      freq: number,
+      startOffset: number,
+      duration: number,
+      gainVal = 0.06,
+      type: OscillatorType = 'sine',
+    ) => {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'sine';
+      osc.type = type;
       osc.frequency.setValueAtTime(freq, now + startOffset);
       gain.gain.setValueAtTime(0.0001, now + startOffset);
-      gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now + startOffset);
-      osc.stop(now + startOffset + duration + 0.02);
+      osc.stop(now + startOffset + duration + 0.025);
     };
 
     switch (kind) {
       case 'exact':
-        playNote(587.33, 0, 0.14);
-        playNote(783.99, 0.09, 0.16);
-        playNote(1046.5, 0.18, 0.28);
+        // Bright celebratory triad for exact Rs. match
+        playNote(587.33, 0, 0.14, 0.06, 'triangle');
+        playNote(783.99, 0.07, 0.15, 0.06, 'triangle');
+        playNote(987.77, 0.14, 0.16, 0.06, 'sine');
+        playNote(1174.66, 0.21, 0.34, 0.07, 'sine');
         break;
       case 'good':
-        playNote(523.25, 0, 0.12);
-        playNote(659.25, 0.09, 0.2);
+        // Crisp positive chime for accurate guess (<=10%)
+        playNote(523.25, 0, 0.12, 0.055, 'triangle');
+        playNote(659.25, 0.08, 0.16, 0.055, 'sine');
+        playNote(783.99, 0.16, 0.24, 0.05, 'sine');
         break;
       case 'far':
-        playNote(392.0, 0, 0.16, 0.04);
+        // Soft marimba pluck for off-target guess
+        playNote(392.0, 0, 0.13, 0.04, 'triangle');
+        playNote(329.63, 0.09, 0.18, 0.035, 'sine');
         break;
       case 'timeout':
-        playNote(261.63, 0, 0.18, 0.05);
-        playNote(220.0, 0.14, 0.24, 0.05);
+        // Low descending buzz for expired timer
+        playNote(261.63, 0, 0.16, 0.05, 'sawtooth');
+        playNote(196.0, 0.13, 0.26, 0.045, 'triangle');
         break;
       case 'tick':
-        playNote(880, 0, 0.04, 0.02);
+        // Gentle crisp clock tick
+        playNote(920, 0, 0.035, 0.018, 'triangle');
+        break;
+      case 'tickUrgent':
+        // Crisper final-5-second countdown tick
+        playNote(1180, 0, 0.045, 0.032, 'triangle');
+        break;
+      case 'roundVictory':
+        // Uplifting round-complete fanfare
+        playNote(523.25, 0, 0.1, 0.05, 'triangle');
+        playNote(659.25, 0.08, 0.1, 0.05, 'triangle');
+        playNote(783.99, 0.16, 0.2, 0.06, 'sine');
         break;
       case 'finish':
-        playNote(523.25, 0, 0.14);
-        playNote(659.25, 0.1, 0.14);
-        playNote(783.99, 0.2, 0.16);
-        playNote(1046.5, 0.32, 0.34);
+        // Full 4-note match victory fanfare arpeggio
+        playNote(523.25, 0, 0.13, 0.055, 'triangle');
+        playNote(659.25, 0.1, 0.13, 0.055, 'triangle');
+        playNote(783.99, 0.2, 0.14, 0.06, 'triangle');
+        playNote(1046.5, 0.3, 0.42, 0.075, 'sine');
+        playNote(783.99, 0.3, 0.38, 0.04, 'sine');
         break;
     }
   } catch {
-    // Ignore audio context autoplay errors
+    // Ignore audio context autoplay restrictions
   }
 }

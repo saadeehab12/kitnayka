@@ -3,7 +3,13 @@ import type { AppRoute } from '../components/Navbar';
 import { CategoryPhoto } from '../components/ProductVisual';
 import { CATEGORY_META, QUESTION_BANK } from '../data/questions';
 import type { DailyAttemptRecord } from '../services/storageService';
-import { ALL_CATEGORIES, type ActiveGameSession, type Category, type GameHistoryEntry, type UserProfile } from '../types/game';
+import {
+  ALL_CATEGORIES,
+  type ActiveGameSession,
+  type Category,
+  type GameHistoryEntry,
+  type UserProfile,
+} from '../types/game';
 import { formatReadableDate, getKarachiDateKey } from '../utils/scoring';
 
 interface HomeScreenProps {
@@ -33,25 +39,25 @@ export function HomeScreen({
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       {/* Greeting Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E5DEC9] pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-bazaar pb-6">
         <div>
-          <p className="text-sm font-medium text-[#5A554C]">
+          <p className="text-sm font-medium text-ink-muted">
             {user.isGuest ? 'Guest Session (Local Demo Mode)' : 'Signed In Player'} · {user.city}
           </p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#1C2420] sm:text-4xl">
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Assalam-o-Alaikum, {user.displayName}
           </h1>
         </div>
         <div className="flex items-center gap-6">
           <div>
-            <div className="text-xs text-[#5A554C]">Games Played</div>
-            <div className="font-mono-tabular text-xl font-bold text-[#1C2420]">
+            <div className="text-xs text-ink-muted">Games Played</div>
+            <div className="font-mono-tabular text-xl font-bold text-ink">
               {history.length}
             </div>
           </div>
           <div>
-            <div className="text-xs text-[#5A554C]">Personal Best</div>
-            <div className="font-mono-tabular text-xl font-bold text-[#0B5D3B]">
+            <div className="text-xs text-ink-muted">Personal Best</div>
+            <div className="font-mono-tabular text-xl font-bold text-brand-text">
               {bestScore.toLocaleString()}
             </div>
           </div>
@@ -60,12 +66,12 @@ export function HomeScreen({
 
       {/* Resume Active Game Banner if interrupted */}
       {activeSession && activeSession.phase !== 'FINISHED' && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D99B16] bg-[#FCF3DC] p-5">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-mustard bg-mustard-soft p-5">
           <div>
-            <div className="text-xs font-semibold text-[#8E6206]">
+            <div className="text-xs font-semibold text-mustard-text">
               In-Progress Game Saved
             </div>
-            <p className="mt-0.5 font-display text-lg font-bold text-[#1C2420]">
+            <p className="mt-0.5 font-display text-lg font-bold text-ink">
               {activeSession.mode === 'daily'
                 ? 'Daily Challenge'
                 : activeSession.mode === 'friends'
@@ -77,7 +83,7 @@ export function HomeScreen({
           <button
             type="button"
             onClick={onResumeGame}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg bg-[#0B5D3B] px-5 text-sm font-semibold text-[#FAF6EE] hover:bg-[#08472D]"
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-brand-contrast hover:bg-brand-hover"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             <span>Resume Match</span>
@@ -88,25 +94,25 @@ export function HomeScreen({
       {/* Primary Mode Cards */}
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Daily Challenge */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6">
+        <div className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6">
           <div>
-            <div className="flex items-center justify-between text-xs font-medium text-[#5A554C]">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
               <span>{formatReadableDate(todayKey)} (PKT)</span>
-              <Calendar className="h-4 w-4 text-[#0B5D3B]" aria-hidden="true" />
+              <Calendar className="h-4 w-4 text-brand-text" aria-hidden="true" />
             </div>
-            <h2 className="mt-3 font-display text-2xl font-bold text-[#1C2420]">Daily Challenge</h2>
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">Daily Challenge</h2>
             {dailyAttempt ? (
-              <div className="mt-3 rounded-xl bg-[#E9F3EE] p-4">
-                <div className="text-xs font-medium text-[#0B5D3B]">Completed Today</div>
-                <div className="font-mono-tabular mt-1 text-2xl font-bold text-[#0B5D3B]">
+              <div className="mt-3 rounded-xl bg-brand-soft p-4">
+                <div className="text-xs font-medium text-brand-text">Completed Today</div>
+                <div className="font-mono-tabular mt-1 text-2xl font-bold text-brand-text">
                   {dailyAttempt.totalScore.toLocaleString()} / 5,000
                 </div>
-                <div className="mt-1 text-xs text-[#433F37]">
+                <div className="mt-1 text-xs text-ink-subtle">
                   Cumulative error: {dailyAttempt.totalErrorPct.toFixed(1)}%
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-sm leading-relaxed text-[#5A554C]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 5 fixed items for everyone today. One attempt per day — lock in your best score.
               </p>
             )}
@@ -116,7 +122,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('/daily')}
-                className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#0B5D3B] px-4 text-sm font-semibold text-[#0B5D3B] hover:bg-[#E9F3EE]"
+                className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-brand px-4 text-sm font-semibold text-brand-text hover:bg-brand-soft"
               >
                 <span>View Daily Board</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -125,7 +131,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={onStartDaily}
-                className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0B5D3B] px-4 text-sm font-semibold text-[#FAF6EE] hover:bg-[#08472D]"
+                className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-brand-contrast hover:bg-brand-hover"
               >
                 <span>Play Daily</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -135,14 +141,14 @@ export function HomeScreen({
         </div>
 
         {/* Quick Play */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6">
+        <div className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6">
           <div>
-            <div className="flex items-center justify-between text-xs font-medium text-[#5A554C]">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
               <span>Unlimited Games</span>
-              <Zap className="h-4 w-4 text-[#D99B16]" aria-hidden="true" />
+              <Zap className="h-4 w-4 text-mustard" aria-hidden="true" />
             </div>
-            <h2 className="mt-3 font-display text-2xl font-bold text-[#1C2420]">Quick Play</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#5A554C]">
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">Quick Play</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
               Jump into 5 random items across all categories, or focus on groceries, food, tech,
               fashion, vehicles, or lifestyle.
             </p>
@@ -151,14 +157,14 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => onStartQuickCategory('All')}
-              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1C2420] px-4 text-sm font-semibold text-[#FAF6EE] hover:bg-[#0B5D3B]"
+              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-btn-dark px-4 text-sm font-semibold text-btn-dark-text hover:bg-brand hover:text-brand-contrast"
             >
               <span>Random Mix</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/quick-play')}
-              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-[#D4CBB3] bg-[#FAF6EE] px-4 text-sm font-semibold text-[#1C2420] hover:border-[#0B5D3B]"
+              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-bazaar-strong bg-canvas px-4 text-sm font-semibold text-ink hover:border-brand"
             >
               Pick Category
             </button>
@@ -166,16 +172,16 @@ export function HomeScreen({
         </div>
 
         {/* Challenge Friends */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6">
+        <div className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6">
           <div>
-            <div className="flex items-center justify-between text-xs font-medium text-[#5A554C]">
+            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
               <span>2 to 4 Players · Room Code</span>
-              <Users className="h-4 w-4 text-[#B84A2E]" aria-hidden="true" />
+              <Users className="h-4 w-4 text-terracotta" aria-hidden="true" />
             </div>
-            <h2 className="mt-3 font-display text-2xl font-bold text-[#1C2420]">
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">
               Challenge Friends
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#5A554C]">
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
               Open a private 6-character room or enter a friend’s code to play the exact same 5
               items side by side.
             </p>
@@ -184,7 +190,7 @@ export function HomeScreen({
             <button
               type="button"
               onClick={() => onNavigate('/friends')}
-              className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D4CBB3] bg-[#FAF6EE] px-4 text-sm font-semibold text-[#1C2420] hover:border-[#0B5D3B] hover:text-[#0B5D3B]"
+              className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-bazaar-strong bg-canvas px-4 text-sm font-semibold text-ink hover:border-brand hover:text-brand-text"
             >
               <span>Create or Join Room</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -196,11 +202,11 @@ export function HomeScreen({
       {/* Category Quick Launcher */}
       <section className="mt-12">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-2xl font-bold text-[#1C2420]">Jump into a category</h2>
+          <h2 className="font-display text-2xl font-bold text-ink">Jump into a category</h2>
           <button
             type="button"
             onClick={() => onNavigate('/leaderboard')}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#0B5D3B] hover:underline"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-text hover:underline"
           >
             <Trophy className="h-4 w-4" aria-hidden="true" />
             <span>Leaderboards</span>
@@ -216,9 +222,9 @@ export function HomeScreen({
                 key={category}
                 type="button"
                 onClick={() => onStartQuickCategory(category)}
-                className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-3.5 text-left transition-colors hover:border-[#0B5D3B]"
+                className="group flex cursor-pointer items-center gap-4 rounded-2xl border border-bazaar bg-surface p-3.5 text-left transition-colors hover:border-brand"
               >
-                <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#EFE7D4]">
+                <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-surface-soft">
                   <CategoryPhoto
                     category={category}
                     alt={category}
@@ -226,15 +232,15 @@ export function HomeScreen({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs text-[#5A554C]">
+                  <div className="text-xs text-ink-muted">
                     {count} items · {meta.sampleRange}
                   </div>
-                  <div className="mt-0.5 truncate font-display text-base font-bold text-[#1C2420] group-hover:text-[#0B5D3B]">
+                  <div className="mt-0.5 truncate font-display text-base font-bold text-ink group-hover:text-brand-text">
                     {meta.label}
                   </div>
                 </div>
                 <ArrowRight
-                  className="h-4 w-4 shrink-0 text-[#8E8677] group-hover:text-[#0B5D3B]"
+                  className="h-4 w-4 shrink-0 text-ink-muted group-hover:text-brand-text"
                   aria-hidden="true"
                 />
               </button>

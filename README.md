@@ -20,7 +20,9 @@ KitnayKa? is a Pakistani price-guessing web game where players estimate the pric
   - `0 pts` — 20-second timeout
   - **Tie-breaker**: Lowest cumulative percentage error (`|guess - actual| / actual × 100`).
 - **Refresh-Safe Gameplay**: Active game progress, answers, and remaining 20-second round deadlines survive browser refreshes via `localStorage`.
-- **Demo Mode + Optional Firebase Online Sync**: Runs immediately out-of-the-box without external credentials in Demo Mode (`localStorage` + `BroadcastChannel` for local multi-tab rooms), and upgrades seamlessly to Google/Email Auth, verified Firestore leaderboards, and cross-device live friend rooms when Firebase env vars are provided.
+- **Three Pakistani Site Themes (Free, No Account Needed)**: Switch instantly from the footer between **Digital Bazaar** (warm cream & Pakistan emerald), **Lahore Sandstone** (Walled City terracotta & brass), and **Karakoram Night** (northern pine dark mode & chinar gold).
+- **Web Audio Sound Effects**: Synthesized sound effects for countdown ticks, exact/good guesses, and round victory fanfares with an accessible toggle switch in the footer and gameplay HUD.
+- **Firebase Online Sync + Guest Demo Fallback**: Pre-configured with Firebase (`firebase-applet-config.json`) for Google Sign-In, verified Firestore leaderboards, and live 4-player friend rooms, plus offline/local Guest Mode (`localStorage` + `BroadcastChannel`).
 
 ---
 
@@ -45,7 +47,7 @@ npm run preview
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` (optional — leave blank to run in Demo Mode):
+`firebase-applet-config.json` is already included for instant setup, or you can override it by copying `.env.example` to `.env`:
 
 | Variable | Required | Description |
 | :--- | :--- | :--- |
@@ -61,25 +63,13 @@ Copy `.env.example` to `.env` (optional — leave blank to run in Demo Mode):
 
 ---
 
-## Firebase Configuration (Optional Online Mode)
-
-1. Create a free Spark-tier project in the [Firebase Console](https://console.firebase.google.com/).
-2. Enable **Authentication** providers you want to support (**Google** and/or **Email/Password**).
-3. Add your local and Vercel production domains under **Authentication → Settings → Authorized domains**.
-4. Provision **Cloud Firestore** and deploy the included `firestore.rules` file:
-   ```bash
-   firebase deploy --only firestore:rules
-   ```
-5. Paste your Web App config values into `.env` (local) or Vercel Environment Variables.
-
----
-
 ## Deploying to Vercel via GitHub
 
 1. Push this repository to GitHub (via Google AI Studio GitHub integration or `git push`).
 2. Import the repository in [Vercel](https://vercel.com/new).
 3. Vercel automatically detects Vite (`Build Command: npm run build`, `Output Directory: dist`). `vercel.json` is included for client-side SPA routing.
-4. (Optional) Add `VITE_FIREBASE_*` environment variables in Vercel Project Settings → Environment Variables, then deploy.
+4. Deploy. Guest mode, Daily Challenge, Quick Play, themes, and sound effects work immediately.
+5. If you enable **Google Sign-In** on your live Vercel domain, add your `*.vercel.app` URL under **Firebase Console → Authentication → Settings → Authorized domains**.
 
 ---
 

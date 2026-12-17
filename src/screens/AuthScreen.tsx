@@ -63,11 +63,11 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="max-w-2xl">
-        <p className="text-sm font-medium text-[#0B5D3B]">Player Access</p>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#1C2420] sm:text-4xl">
+        <p className="text-sm font-medium text-brand-text">Player Access</p>
+        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Sign In Online or Play as Guest
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#5A554C]">
+        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
           Sign in with Google to save verified scores, sync match history across devices, and play
           live 4-player friend rooms — or continue immediately as a local Guest.
         </p>
@@ -75,25 +75,25 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Online Google Sign-In */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6">
+        <div className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6">
           <div>
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold text-[#1C2420]">
+              <h2 className="font-display text-xl font-bold text-ink">
                 Online Account (Google)
               </h2>
               {isFirebaseConfigured ? (
-                <CheckCircle2 className="h-5 w-5 text-[#0B5D3B]" aria-hidden="true" />
+                <CheckCircle2 className="h-5 w-5 text-brand-text" aria-hidden="true" />
               ) : (
-                <ShieldAlert className="h-5 w-5 text-[#D99B16]" aria-hidden="true" />
+                <ShieldAlert className="h-5 w-5 text-mustard" aria-hidden="true" />
               )}
             </div>
 
             {isFirebaseConfigured ? (
-              <div className="mt-3 space-y-3 text-sm leading-relaxed text-[#5A554C]">
+              <div className="mt-3 space-y-3 text-sm leading-relaxed text-ink-muted">
                 <p>
                   Firebase Authentication and Firestore are active. Sign in with Google to unlock:
                 </p>
-                <ul className="space-y-1.5 text-xs text-[#433F37]">
+                <ul className="space-y-1.5 text-xs text-ink-subtle">
                   <li>· Verified Daily & All-Time online leaderboard rankings</li>
                   <li>· Cross-device game history and profile sync</li>
                   <li>· Real-time 4-player private Friend Rooms across devices</li>
@@ -101,7 +101,7 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
               </div>
             ) : (
               <div className="mt-3 space-y-3">
-                <p className="text-sm leading-relaxed text-[#5A554C]">
+                <p className="text-sm leading-relaxed text-ink-muted">
                   Firebase is not configured in this environment. Running in local Demo Mode.
                 </p>
               </div>
@@ -110,7 +110,7 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
             {authError && (
               <p
                 role="alert"
-                className="mt-4 flex items-center gap-1.5 text-xs font-medium text-[#B84A2E]"
+                className="mt-4 flex items-center gap-1.5 text-xs font-medium text-terracotta"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{authError}</span>
@@ -123,7 +123,7 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
               type="button"
               disabled={authLoading}
               onClick={handleGoogleSignIn}
-              className="mt-6 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-[#0B5D3B] px-4 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#08472D] disabled:opacity-60"
+              className="mt-6 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-brand-contrast transition-colors hover:bg-brand-hover disabled:opacity-60"
             >
               {authLoading ? 'Connecting to Google...' : 'Continue with Google'}
             </button>
@@ -133,24 +133,21 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
         {/* Guest Mode Form */}
         <form
           onSubmit={handleGuestSubmit}
-          className="flex flex-col justify-between rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6"
+          className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6"
         >
           <div>
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-bold text-[#1C2420]">Guest Access</h2>
-              <User className="h-5 w-5 text-[#5A554C]" aria-hidden="true" />
+              <h2 className="font-display text-xl font-bold text-ink">Guest Access</h2>
+              <User className="h-5 w-5 text-ink-muted" aria-hidden="true" />
             </div>
-            <p className="mt-1 text-sm text-[#5A554C]">
+            <p className="mt-1 text-sm text-ink-muted">
               Saves your game history, Daily Challenge attempt, and demo scores locally in this
               browser without signing in.
             </p>
 
             <div className="mt-5 space-y-4">
               <div>
-                <label
-                  htmlFor="guest-name"
-                  className="block text-sm font-semibold text-[#1C2420]"
-                >
+                <label htmlFor="guest-name" className="block text-sm font-semibold text-ink">
                   Display Name
                 </label>
                 <input
@@ -163,22 +160,19 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
                     setGuestName(e.target.value);
                     if (guestError) setGuestError(null);
                   }}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[#D4CBB3] bg-[#FAF6EE] px-3.5 text-sm text-[#1C2420] focus:border-[#0B5D3B] focus:bg-[#FFFDF8] focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-bazaar-strong bg-canvas px-3.5 text-sm text-ink focus:border-brand focus:bg-surface focus:outline-none"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="guest-city"
-                  className="block text-sm font-semibold text-[#1C2420]"
-                >
+                <label htmlFor="guest-city" className="block text-sm font-semibold text-ink">
                   City
                 </label>
                 <select
                   id="guest-city"
                   value={guestCity}
                   onChange={(e) => setGuestCity(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-[#D4CBB3] bg-[#FAF6EE] px-3.5 text-sm text-[#1C2420] focus:border-[#0B5D3B] focus:bg-[#FFFDF8] focus:outline-none"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-bazaar-strong bg-canvas px-3.5 text-sm text-ink focus:border-brand focus:bg-surface focus:outline-none"
                 >
                   {PAKISTANI_CITIES.map((c) => (
                     <option key={c} value={c}>
@@ -192,7 +186,7 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
             {guestError && (
               <p
                 role="alert"
-                className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[#B84A2E]"
+                className="mt-3 flex items-center gap-1.5 text-xs font-medium text-terracotta"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{guestError}</span>
@@ -202,7 +196,7 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
 
           <button
             type="submit"
-            className="mt-6 h-11 w-full cursor-pointer rounded-xl border border-[#D4CBB3] bg-[#FAF6EE] px-4 text-sm font-semibold text-[#1C2420] transition-colors hover:border-[#0B5D3B] hover:text-[#0B5D3B]"
+            className="mt-6 h-11 w-full cursor-pointer rounded-xl border border-bazaar-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand-text"
           >
             Continue as Guest
           </button>

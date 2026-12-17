@@ -20,12 +20,12 @@ export function LandingScreen({
   const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   return (
-    <div className="bg-[#FAF6EE]">
+    <div className="bg-canvas">
       {/* Hero Split */}
       <section className="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 lg:pt-12 lg:pb-16">
         <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
           <div className="flex flex-col justify-center lg:col-span-6">
-            <div className="flex items-center gap-3 text-sm font-medium text-[#0B5D3B]">
+            <div className="flex items-center gap-3 text-sm font-medium text-brand-text">
               <span>Pakistani Price-Guessing Game</span>
               <span aria-hidden="true">·</span>
               <span className="font-urdu text-base" dir="rtl">
@@ -33,11 +33,11 @@ export function LandingScreen({
               </span>
             </div>
 
-            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#1C2420] text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-ink text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
               Guess the price. Beat your friends.
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#4E4940] sm:text-lg">
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
               From a cup of Quetta chai and 5kg basmati rice to PTA-approved smartphones and
               Atlas Honda motorcycles — test how well you know everyday prices across Pakistan
               in PKR.
@@ -47,7 +47,7 @@ export function LandingScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('/home')}
-                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-[#0B5D3B] px-6 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#08472D] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B5D3B]"
+                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-brand px-6 text-sm font-semibold text-brand-contrast transition-colors hover:bg-brand-hover whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               >
                 <span>Play KitnayKa?</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -56,33 +56,33 @@ export function LandingScreen({
               <button
                 type="button"
                 onClick={onStartDaily}
-                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-[#D4CBB3] bg-[#FFFDF8] px-5 text-sm font-semibold text-[#1C2420] transition-colors hover:border-[#0B5D3B] hover:text-[#0B5D3B] whitespace-nowrap"
+                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-bazaar-strong bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand-text whitespace-nowrap"
               >
-                <Calendar className="h-4 w-4 text-[#0B5D3B]" aria-hidden="true" />
+                <Calendar className="h-4 w-4 text-brand-text" aria-hidden="true" />
                 <span>Today’s Daily Challenge</span>
               </button>
             </div>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#E5DEC9] pt-6">
+            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-bazaar pt-6">
               <div>
-                <div className="font-mono-tabular text-2xl font-bold text-[#1C2420]">
+                <div className="font-mono-tabular text-2xl font-bold text-ink">
                   {QUESTION_BANK.length}
                 </div>
-                <div className="text-xs text-[#5A554C]">Curated PKR items</div>
+                <div className="text-xs text-ink-muted">Curated PKR items</div>
               </div>
               <div>
-                <div className="font-mono-tabular text-2xl font-bold text-[#1C2420]">20s</div>
-                <div className="text-xs text-[#5A554C]">Per round timer</div>
+                <div className="font-mono-tabular text-2xl font-bold text-ink">20s</div>
+                <div className="text-xs text-ink-muted">Per round timer</div>
               </div>
               <div>
-                <div className="font-mono-tabular text-2xl font-bold text-[#0B5D3B]">5,000</div>
-                <div className="text-xs text-[#5A554C]">Max match score</div>
+                <div className="font-mono-tabular text-2xl font-bold text-brand-text">5,000</div>
+                <div className="text-xs text-ink-muted">Max match score</div>
               </div>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative h-72 overflow-hidden rounded-2xl border border-[#E5DEC9] bg-[#EFE7D4] sm:h-96 lg:h-full lg:min-h-[420px]">
+            <div className="relative h-72 overflow-hidden rounded-2xl border border-bazaar bg-surface-soft sm:h-96 lg:h-full lg:min-h-[420px]">
               {!heroImgFailed ? (
                 <img
                   src={HERO_BAZAAR_IMAGE}
@@ -93,15 +93,15 @@ export function LandingScreen({
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center">
-                  <span className="font-urdu text-4xl text-[#0B5D3B]" dir="rtl">
+                  <span className="font-urdu text-4xl text-brand-text" dir="rtl">
                     کتنے کا؟
                   </span>
-                  <p className="mt-2 font-display text-xl font-bold text-[#1C2420]">
+                  <p className="mt-2 font-display text-xl font-bold text-ink">
                     Digital Bazaar
                   </p>
                 </div>
               )}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 text-[#FAF6EE]">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 text-[#FAF6EE]">
                 <p className="text-xs font-medium text-[#FCF3DC]">
                   5 Rounds · PKR Currency · Instant Price Reveal
                 </p>
@@ -115,37 +115,37 @@ export function LandingScreen({
       </section>
 
       {/* Three Game Modes */}
-      <section className="border-t border-[#E5DEC9] bg-[#F4EEDF] py-14">
+      <section className="border-t border-bazaar bg-canvas-alt py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight text-[#1C2420] sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                 Three ways to test your bazaar instinct
               </h2>
-              <p className="mt-1 text-sm text-[#5A554C]">
+              <p className="mt-1 text-sm text-ink-muted">
                 Play solo for a personal best, compete on the Daily Challenge, or open a 4-player room.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('/how-to-play')}
-              className="cursor-pointer text-sm font-semibold text-[#0B5D3B] hover:underline whitespace-nowrap"
+              className="cursor-pointer text-sm font-semibold text-brand-text hover:underline whitespace-nowrap"
             >
               Read scoring rules →
             </button>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6">
+            <div className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6">
               <div>
                 <div className="flex items-center justify-between">
-                  <Calendar className="h-6 w-6 text-[#0B5D3B]" aria-hidden="true" />
-                  <span className="text-xs font-medium text-[#5A554C]">1 Attempt / Day</span>
+                  <Calendar className="h-6 w-6 text-brand-text" aria-hidden="true" />
+                  <span className="text-xs font-medium text-ink-muted">1 Attempt / Day</span>
                 </div>
-                <h3 className="mt-4 font-display text-xl font-bold text-[#1C2420]">
+                <h3 className="mt-4 font-display text-xl font-bold text-ink">
                   Daily Challenge
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5A554C]">
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   Five fixed items selected each calendar day in Pakistan Standard Time. Everyone plays
                   the exact same set and ranks on the daily board.
                 </p>
@@ -153,20 +153,20 @@ export function LandingScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('/daily')}
-                className="mt-6 inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[#0B5D3B] px-4 text-sm font-semibold text-[#0B5D3B] transition-colors hover:bg-[#0B5D3B] hover:text-[#FAF6EE]"
+                className="mt-6 inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-brand px-4 text-sm font-semibold text-brand-text transition-colors hover:bg-brand hover:text-brand-contrast"
               >
                 Open Daily Challenge
               </button>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6">
+            <div className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6">
               <div>
                 <div className="flex items-center justify-between">
-                  <Zap className="h-6 w-6 text-[#D99B16]" aria-hidden="true" />
-                  <span className="text-xs font-medium text-[#5A554C]">Unlimited Runs</span>
+                  <Zap className="h-6 w-6 text-mustard" aria-hidden="true" />
+                  <span className="text-xs font-medium text-ink-muted">Unlimited Runs</span>
                 </div>
-                <h3 className="mt-4 font-display text-xl font-bold text-[#1C2420]">Quick Play</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5A554C]">
+                <h3 className="mt-4 font-display text-xl font-bold text-ink">Quick Play</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   Pick a single category like Food & Restaurants or Vehicles, or mix all six
                   categories for five rapid rounds.
                 </p>
@@ -174,22 +174,22 @@ export function LandingScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('/quick-play')}
-                className="mt-6 inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#0B5D3B] px-4 text-sm font-semibold text-[#FAF6EE] transition-colors hover:bg-[#08472D]"
+                className="mt-6 inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-brand px-4 text-sm font-semibold text-brand-contrast transition-colors hover:bg-brand-hover"
               >
                 Choose Category
               </button>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6">
+            <div className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6">
               <div>
                 <div className="flex items-center justify-between">
-                  <Users className="h-6 w-6 text-[#B84A2E]" aria-hidden="true" />
-                  <span className="text-xs font-medium text-[#5A554C]">Up to 4 Players</span>
+                  <Users className="h-6 w-6 text-terracotta" aria-hidden="true" />
+                  <span className="text-xs font-medium text-ink-muted">Up to 4 Players</span>
                 </div>
-                <h3 className="mt-4 font-display text-xl font-bold text-[#1C2420]">
+                <h3 className="mt-4 font-display text-xl font-bold text-ink">
                   Challenge Friends
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5A554C]">
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   Create a private 6-character room code, share it with friends, play identical items,
                   and compare final scores with cumulative error tie-breakers.
                 </p>
@@ -197,7 +197,7 @@ export function LandingScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('/friends')}
-                className="mt-6 inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[#D4CBB3] bg-[#FAF6EE] px-4 text-sm font-semibold text-[#1C2420] transition-colors hover:border-[#0B5D3B] hover:text-[#0B5D3B]"
+                className="mt-6 inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-bazaar-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand-text"
               >
                 Create or Join Room
               </button>
@@ -210,17 +210,17 @@ export function LandingScreen({
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-[#1C2420] sm:text-3xl">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               Explore six Pakistani market categories
             </h2>
-            <p className="mt-1 text-sm text-[#5A554C]">
+            <p className="mt-1 text-sm text-ink-muted">
               Click any category to jump straight into a 5-round Quick Play game.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onQuickStartCategory('All')}
-            className="cursor-pointer text-sm font-semibold text-[#0B5D3B] hover:underline whitespace-nowrap"
+            className="cursor-pointer text-sm font-semibold text-brand-text hover:underline whitespace-nowrap"
           >
             Play random mix →
           </button>
@@ -235,9 +235,9 @@ export function LandingScreen({
                 key={category}
                 type="button"
                 onClick={() => onQuickStartCategory(category)}
-                className="group cursor-pointer overflow-hidden rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] text-left transition-transform duration-200 hover:-translate-y-0.5 hover:border-[#0B5D3B]"
+                className="group cursor-pointer overflow-hidden rounded-2xl border border-bazaar bg-surface text-left transition-transform duration-200 hover:-translate-y-0.5 hover:border-brand"
               >
-                <div className="h-40 w-full overflow-hidden bg-[#EFE7D4]">
+                <div className="h-40 w-full overflow-hidden bg-surface-soft">
                   <CategoryPhoto
                     category={category}
                     alt={`${category} showcase`}
@@ -245,16 +245,16 @@ export function LandingScreen({
                   />
                 </div>
                 <div className="p-5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#5A554C]">
+                  <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
                     <span>{count} items · {meta.sampleRange}</span>
-                    <span className="font-urdu text-sm text-[#0B5D3B]" dir="rtl">
+                    <span className="font-urdu text-sm text-brand-text" dir="rtl">
                       {meta.urdu}
                     </span>
                   </div>
-                  <h3 className="mt-1 font-display text-lg font-bold text-[#1C2420] group-hover:text-[#0B5D3B]">
+                  <h3 className="mt-1 font-display text-lg font-bold text-ink group-hover:text-brand-text">
                     {meta.label}
                   </h3>
-                  <p className="mt-1 text-sm text-[#5A554C]">{meta.description}</p>
+                  <p className="mt-1 text-sm text-ink-muted">{meta.description}</p>
                 </div>
               </button>
             );
@@ -264,17 +264,17 @@ export function LandingScreen({
 
       {/* Scoring Summary Strip */}
       <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
-        <div className="rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-6 sm:p-8">
+        <div className="rounded-2xl border border-bazaar bg-surface p-6 sm:p-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
-              <div className="flex items-center gap-2 text-sm font-medium text-[#0B5D3B]">
+              <div className="flex items-center gap-2 text-sm font-medium text-brand-text">
                 <Trophy className="h-4 w-4" aria-hidden="true" />
                 <span>Transparent Scoring</span>
               </div>
-              <h2 className="mt-2 font-display text-2xl font-bold text-[#1C2420]">
+              <h2 className="mt-2 font-display text-2xl font-bold text-ink">
                 Closest to the PKR price wins
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#5A554C]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 Each match is 5 rounds with 20 seconds per item. Ties are broken by the lowest
                 cumulative percentage error across all rounds.
               </p>
@@ -288,9 +288,9 @@ export function LandingScreen({
                 { label: 'Over 20% Error', pts: '100 pts' },
                 { label: 'Timeout (20s)', pts: '0 pts', icon: Clock },
               ].map((tier) => (
-                <div key={tier.label} className="rounded-xl bg-[#FAF6EE] p-3.5">
-                  <div className="text-xs text-[#5A554C]">{tier.label}</div>
-                  <div className="font-mono-tabular mt-1 text-base font-bold text-[#1C2420]">
+                <div key={tier.label} className="rounded-xl bg-canvas p-3.5">
+                  <div className="text-xs text-ink-muted">{tier.label}</div>
+                  <div className="font-mono-tabular mt-1 text-base font-bold text-ink">
                     {tier.pts}
                   </div>
                 </div>

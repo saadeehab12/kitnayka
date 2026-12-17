@@ -43,28 +43,28 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="flex items-center gap-1.5 text-sm font-medium text-[#0B5D3B]">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-brand-text">
             <Trophy className="h-4 w-4" aria-hidden="true" />
             <span>Standings</span>
           </p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#1C2420] sm:text-4xl">
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Leaderboards
           </h1>
-          <p className="mt-1 text-sm text-[#5A554C]">
+          <p className="mt-1 text-sm text-ink-muted">
             Ranked by total score (max 5,000), broken by lowest cumulative percentage error.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Scope Selector */}
-          <div className="flex rounded-lg bg-[#EFE7D4] p-1">
+          <div className="flex rounded-lg bg-surface-soft p-1">
             <button
               type="button"
               onClick={() => setScope('daily')}
               className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 scope === 'daily'
-                  ? 'bg-[#FFFDF8] text-[#1C2420] shadow-xs'
-                  : 'text-[#5A554C] hover:text-[#1C2420]'
+                  ? 'bg-surface text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               Daily ({formatReadableDate(todayKey)})
@@ -74,8 +74,8 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
               onClick={() => setScope('all-time')}
               className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 scope === 'all-time'
-                  ? 'bg-[#FFFDF8] text-[#1C2420] shadow-xs'
-                  : 'text-[#5A554C] hover:text-[#1C2420]'
+                  ? 'bg-surface text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               All-Time
@@ -83,14 +83,14 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
           </div>
 
           {/* Demo vs Verified Online Separation */}
-          <div className="flex rounded-lg bg-[#EFE7D4] p-1">
+          <div className="flex rounded-lg bg-surface-soft p-1">
             <button
               type="button"
               onClick={() => setSourceTab('demo')}
               className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 sourceTab === 'demo'
-                  ? 'bg-[#0B5D3B] text-[#FAF6EE]'
-                  : 'text-[#5A554C] hover:text-[#1C2420]'
+                  ? 'bg-brand text-brand-contrast'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               Demo / Local
@@ -100,8 +100,8 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
               onClick={() => setSourceTab('online')}
               className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 sourceTab === 'online'
-                  ? 'bg-[#0B5D3B] text-[#FAF6EE]'
-                  : 'text-[#5A554C] hover:text-[#1C2420]'
+                  ? 'bg-brand text-brand-contrast'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               Verified Online
@@ -111,7 +111,7 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
       </div>
 
       {/* Explicit Ranking Integrity Banner */}
-      <div className="mt-6 rounded-xl border border-[#E5DEC9] bg-[#FFFDF8] px-4 py-3 text-xs text-[#5A554C]">
+      <div className="mt-6 rounded-xl border border-bazaar bg-surface px-4 py-3 text-xs text-ink-muted">
         {sourceTab === 'demo' ? (
           <span>
             Showing <strong>Demo & Local Rankings</strong> stored in your browser alongside sample
@@ -125,32 +125,32 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
         )}
       </div>
 
-      <div className="mt-6 rounded-2xl border border-[#E5DEC9] bg-[#FFFDF8] p-4 sm:p-6">
+      <div className="mt-6 rounded-2xl border border-bazaar bg-surface p-4 sm:p-6">
         {sourceTab === 'online' && !isFirebaseConfigured ? (
           <div className="py-10 text-center">
-            <p className="font-display text-lg font-semibold text-[#1C2420]">
+            <p className="font-display text-lg font-semibold text-ink">
               Firebase Not Configured
             </p>
-            <p className="mt-1 text-sm text-[#5A554C]">
+            <p className="mt-1 text-sm text-ink-muted">
               Add your Firebase keys in <code className="font-mono">.env</code> to enable verified
               online leaderboards. Switch to <strong>Demo / Local</strong> to view local scores.
             </p>
           </div>
         ) : loading ? (
-          <div className="py-10 text-center text-sm text-[#5A554C]">
+          <div className="py-10 text-center text-sm text-ink-muted">
             Fetching online leaderboard...
           </div>
         ) : error ? (
-          <div className="rounded-xl bg-[#FAECE8] p-4 text-sm text-[#B84A2E]">{error}</div>
+          <div className="rounded-xl bg-terracotta-soft p-4 text-sm text-terracotta">{error}</div>
         ) : entries.length === 0 ? (
-          <div className="py-10 text-center text-sm text-[#5A554C]">
+          <div className="py-10 text-center text-sm text-ink-muted">
             No entries found for this leaderboard yet. Complete a match to post the first score!
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E5DEC9] text-xs text-[#5A554C]">
+                <tr className="border-b border-bazaar text-xs text-ink-muted">
                   <th className="py-2.5 pr-4 font-medium">Rank</th>
                   <th className="py-2.5 pr-4 font-medium">Player</th>
                   <th className="py-2.5 pr-4 font-medium">City</th>
@@ -165,25 +165,25 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
                   return (
                     <tr
                       key={entry.id}
-                      className={`border-b border-[#EFE9D8] last:border-0 ${
-                        isSelf ? 'bg-[#E9F3EE]/60' : ''
+                      className={`border-b border-bazaar/60 last:border-0 ${
+                        isSelf ? 'bg-brand-soft/60' : ''
                       }`}
                     >
-                      <td className="font-mono-tabular py-3 pr-4 font-semibold text-[#1C2420]">
+                      <td className="font-mono-tabular py-3 pr-4 font-semibold text-ink">
                         #{idx + 1}
                       </td>
-                      <td className="py-3 pr-4 font-semibold text-[#1C2420]">
+                      <td className="py-3 pr-4 font-semibold text-ink">
                         {entry.displayName}
                         {isSelf ? ' (You)' : ''}
                       </td>
-                      <td className="py-3 pr-4 text-[#5A554C]">{entry.city}</td>
-                      <td className="py-3 pr-4 text-xs text-[#5A554C]">
+                      <td className="py-3 pr-4 text-ink-muted">{entry.city}</td>
+                      <td className="py-3 pr-4 text-xs text-ink-muted">
                         {entry.mode === 'daily' ? 'Daily' : 'Quick Play'}
                       </td>
-                      <td className="font-mono-tabular py-3 pr-4 text-right text-[#5A554C]">
+                      <td className="font-mono-tabular py-3 pr-4 text-right text-ink-muted">
                         {entry.totalErrorPct.toFixed(1)}%
                       </td>
-                      <td className="font-mono-tabular py-3 text-right font-bold text-[#0B5D3B]">
+                      <td className="font-mono-tabular py-3 text-right font-bold text-brand-text">
                         {entry.totalScore.toLocaleString()}
                       </td>
                     </tr>

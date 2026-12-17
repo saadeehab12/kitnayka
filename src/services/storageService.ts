@@ -5,7 +5,6 @@ import {
   getDocs,
   limit,
   onSnapshot,
-  orderBy,
   query,
   runTransaction,
   setDoc,
@@ -263,8 +262,7 @@ export async function fetchUserGameHistory(
     const q = query(
       collection(db, 'users', uid, 'history'),
       where('uid', '==', uid),
-      orderBy('completedAt', 'desc'),
-      limit(30),
+      limit(50),
     );
     const snap = await getDocs(q);
     const remote: GameHistoryEntry[] = snap.docs.map((d) => {
@@ -499,30 +497,21 @@ export async function fetchOnlineLeaderboard(
     const colRef = collection(db, 'leaderboards');
     const q =
       scope === 'daily'
-        ? query(
-            colRef,
-            where('mode', '==', 'daily'),
-            where('dailyDate', '==', dateKey),
-            orderBy('totalScore', 'desc'),
-            limit(30),
-          )
-        : query(
-            colRef,
-            where('mode', 'in', ['daily', 'quick']),
-            orderBy('totalScore', 'desc'),
-            limit(30),
-          );
+        ? query(colRef, where('mode', '==', 'daily'), limit(100))
+        : query(colRef, where('mode', 'in', ['daily', 'quick']), limit(100));
 
     const snap = await getDocs(q);
-    const items: LeaderboardEntry[] = snap.docs.map((d) => {
-      const data = d.data() as Omit<LeaderboardEntry, 'id' | 'isDemo'>;
-      return {
-        id: d.id,
-        ...data,
-        isDemo: false,
-      };
-    });
-    return { entries: sortLeaderboard(items) };
+    const items: LeaderboardEntry[] = snap.docs
+      .map((d) => {
+        const data = d.data() as Omit<LeaderboardEntry, 'id' | 'isDemo'>;
+        return {
+          id: d.id,
+          ...data,
+          isDemo: false,
+        };
+      })
+      .filter((item) => (scope === 'daily' ? item.dailyDate === dateKey : true));
+    return { entries: sortLeaderboard(items).slice(0, 30) };
   } catch (err) {
     return {
       entries: [],
