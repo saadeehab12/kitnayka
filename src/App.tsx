@@ -8,6 +8,8 @@ import {
 } from './data/questions';
 import { LandingScreen } from './screens/LandingScreen';
 import {
+  consumeGoogleRedirectResult,
+  formatFirebaseAuthError,
   isFirebaseConfigured,
   signOutFirebase,
   subscribeFirebaseAuth,
@@ -17,6 +19,7 @@ import {
   clearGuestProfile,
   fetchUserGameHistory,
   getDailyAttemptForUser,
+  getLocalGameHistory,
   getSavedActiveSession,
   getStoredGuestProfile,
   recordCompletedGame,
@@ -134,6 +137,7 @@ export default function App() {
   const [activeRoom, setActiveRoom] = useState<FriendRoom | null>(null);
   const [dailyAttempt, setDailyAttempt] = useState<DailyAttemptRecord | null>(null);
   const [history, setHistory] = useState<GameHistoryEntry[]>([]);
+  const [authSyncError, setAuthSyncError] = useState<string | null>(null);
 
   const effectiveUser = explicitUser ?? DEFAULT_FALLBACK_GUEST;
 
@@ -185,16 +189,31 @@ export default function App() {
       timerId = window.setTimeout(() => {
         void testFirestoreConnection();
       }, 600);
+      void consumeGoogleRedirectResult().catch((err) => {
+        setAuthSyncError(formatFirebaseAuthError(err));
+      });
     }
     const unsub = subscribeFirebaseAuth((fbUser) => {
       if (fbUser) {
+        setAuthSyncError(null);
         void syncFirebaseUserProfile(
           fbUser.uid,
           fbUser.displayName || fbUser.email?.split('@')[0] || 'Player',
           fbUser.email ?? undefined,
-        ).then((synced) => {
-          setExplicitUser(synced);
-        });
+        )
+          .then((synced) => {
+            setExplicitUser(synced);
+          })
+          .catch((err) => {
+            console.error('Failed to sync online player profile:', err);
+            setAuthSyncError(
+              err instanceof Error
+                ? 'Signed in with Google, but could not sync Firestore profile. Please verify Firestore connectivity and try again.'
+                : 'Could not sync online profile.',
+            );
+          });
+      } else {
+        setExplicitUser((prev) => (prev && !prev.isGuest ? getStoredGuestProfile() : prev));
       }
     });
     return () => {
@@ -206,12 +225,17 @@ export default function App() {
   // Load history & today's daily attempt whenever effectiveUser changes
   const refreshUserRecords = useCallback(
     async (uid: string, onlineVerified = effectiveUser.isOnlineVerified) => {
-      const [historyItems, todayAttempt] = await Promise.all([
-        fetchUserGameHistory(uid, onlineVerified),
-        getDailyAttemptForUser(uid, getKarachiDateKey()),
-      ]);
-      setHistory(historyItems);
-      setDailyAttempt(todayAttempt);
+      try {
+        const [historyItems, todayAttempt] = await Promise.all([
+          fetchUserGameHistory(uid, onlineVerified),
+          getDailyAttemptForUser(uid, getKarachiDateKey()),
+        ]);
+        setHistory(historyItems);
+        setDailyAttempt(todayAttempt);
+      } catch (err) {
+        console.warn('Unable to fetch remote records, falling back to local history:', err);
+        setHistory(getLocalGameHistory(uid));
+      }
     },
     [effectiveUser.isOnlineVerified],
   );
@@ -344,16 +368,20 @@ export default function App() {
 
       if (completed.mode === 'friends' && completed.roomCode) {
         const isDemoRoom = activeRoom?.isDemo ?? !effectiveUser.isOnlineVerified;
-        await updateFriendRoomProgress(completed.roomCode, isDemoRoom, {
-          uid: effectiveUser.uid,
-          displayName: effectiveUser.displayName,
-          city: effectiveUser.city,
-          joinedAt: activeRoom?.players[effectiveUser.uid]?.joinedAt ?? Date.now(),
-          roundsCompleted: completed.answers.length,
-          totalScore: completed.totalScore,
-          totalErrorPct: Number(completed.totalErrorPct.toFixed(2)),
-          finished: true,
-        });
+        try {
+          await updateFriendRoomProgress(completed.roomCode, isDemoRoom, {
+            uid: effectiveUser.uid,
+            displayName: effectiveUser.displayName,
+            city: effectiveUser.city,
+            joinedAt: activeRoom?.players[effectiveUser.uid]?.joinedAt ?? Date.now(),
+            roundsCompleted: completed.answers.length,
+            totalScore: completed.totalScore,
+            totalErrorPct: Number(completed.totalErrorPct.toFixed(2)),
+            finished: true,
+          });
+        } catch (err) {
+          console.warn('Could not update friend room final status:', err);
+        }
       }
 
       const saveRes = await recordCompletedGame(effectiveUser, entry);
@@ -479,8 +507,11 @@ export default function App() {
 
           {route === '/auth' && (
             <AuthScreen
+              user={explicitUser}
+              authSyncError={authSyncError}
               onGuestLogin={handleGuestLogin}
               onOnlineAuthenticated={() => navigate('/home')}
+              onNavigate={navigate}
             />
           )}
 
@@ -489,6 +520,7 @@ export default function App() {
               user={effectiveUser}
               dailyAttempt={dailyAttempt}
               onStartDaily={() => void handleStartDaily()}
+              onNavigate={navigate}
             />
           )}
 
@@ -502,6 +534,7 @@ export default function App() {
               activeRoom={activeRoom}
               onSetActiveRoom={setActiveRoom}
               onLaunchRoomMatch={handleLaunchRoomMatch}
+              onNavigate={navigate}
             />
           )}
 
@@ -539,7 +572,9 @@ export default function App() {
               />
             ))}
 
-          {route === '/leaderboard' && <LeaderboardScreen user={effectiveUser} />}
+          {route === '/leaderboard' && (
+            <LeaderboardScreen user={effectiveUser} onNavigate={navigate} />
+          )}
 
           {route === '/profile' && (
             <ProfileScreen

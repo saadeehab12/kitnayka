@@ -93,6 +93,24 @@ export function clearGuestProfile(): void {
   }
 }
 
+const PENDING_ONLINE_CITY_KEY = 'kitnayka_pending_online_city_v1';
+
+export function savePendingOnlineCity(city: string): void {
+  const clean = city.trim().slice(0, 40);
+  if (!clean) return;
+  writeJson(PENDING_ONLINE_CITY_KEY, { city: clean });
+}
+
+function consumePendingOnlineCity(): string | null {
+  const saved = readJson<{ city?: string } | null>(PENDING_ONLINE_CITY_KEY, null);
+  try {
+    localStorage.removeItem(PENDING_ONLINE_CITY_KEY);
+  } catch {
+    // ignore
+  }
+  return saved?.city ?? null;
+}
+
 export async function syncFirebaseUserProfile(
   uid: string,
   displayName: string,
@@ -100,7 +118,8 @@ export async function syncFirebaseUserProfile(
   city = 'Karachi',
 ): Promise<UserProfile> {
   const localPrefs = readJson<{ city?: string } | null>(`kitnayka_city_${uid}`, null);
-  let resolvedCity = localPrefs?.city || city;
+  const pendingCity = consumePendingOnlineCity();
+  let resolvedCity = localPrefs?.city || pendingCity || city;
   let resolvedName = (displayName || 'Player').slice(0, 50);
   let createdAt = Date.now();
 
@@ -127,6 +146,7 @@ export async function syncFirebaseUserProfile(
           updatedAt: Date.now(),
         });
       }
+      writeJson(`kitnayka_city_${uid}`, { city: resolvedCity });
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, path);
     }

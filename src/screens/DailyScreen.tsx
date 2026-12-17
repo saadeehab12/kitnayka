@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Calendar, CheckCircle2, Trophy } from 'lucide-react';
+import type { AppRoute } from '../components/Navbar';
 import { getDailyChallengeQuestions } from '../data/questions';
 import { isFirebaseConfigured } from '../services/firebaseClient';
 import {
@@ -14,14 +15,15 @@ interface DailyScreenProps {
   user: UserProfile;
   dailyAttempt: DailyAttemptRecord | null;
   onStartDaily: () => void;
+  onNavigate: (path: AppRoute) => void;
 }
 
-export function DailyScreen({ user, dailyAttempt, onStartDaily }: DailyScreenProps) {
+export function DailyScreen({ user, dailyAttempt, onStartDaily, onNavigate }: DailyScreenProps) {
   const todayKey = getKarachiDateKey();
   const dailyQuestions = getDailyChallengeQuestions(todayKey);
 
   const [boardTab, setBoardTab] = useState<'demo' | 'online'>(
-    user.isOnlineVerified ? 'online' : 'demo',
+    isFirebaseConfigured ? 'online' : 'demo',
   );
   const [onlineEntries, setOnlineEntries] = useState<LeaderboardEntry[]>([]);
   const [onlineLoading, setOnlineLoading] = useState(false);
@@ -124,29 +126,40 @@ export function DailyScreen({ user, dailyAttempt, onStartDaily }: DailyScreenPro
             </p>
           </div>
 
-          <div className="flex rounded-lg bg-canvas p-1">
-            <button
-              type="button"
-              onClick={() => setBoardTab('demo')}
-              className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                boardTab === 'demo'
-                  ? 'bg-surface text-ink shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              Demo / Local
-            </button>
-            <button
-              type="button"
-              onClick={() => setBoardTab('online')}
-              className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                boardTab === 'online'
-                  ? 'bg-surface text-ink shadow-xs'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              Verified Online
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {!user.isOnlineVerified && isFirebaseConfigured && (
+              <button
+                type="button"
+                onClick={() => onNavigate('/auth')}
+                className="cursor-pointer rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-contrast hover:bg-brand-hover whitespace-nowrap"
+              >
+                Sign Up to Rank Online
+              </button>
+            )}
+            <div className="flex rounded-lg bg-canvas p-1">
+              <button
+                type="button"
+                onClick={() => setBoardTab('online')}
+                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  boardTab === 'online'
+                    ? 'bg-surface text-ink shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                Verified Online
+              </button>
+              <button
+                type="button"
+                onClick={() => setBoardTab('demo')}
+                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  boardTab === 'demo'
+                    ? 'bg-surface text-ink shadow-xs'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                Demo / Local
+              </button>
+            </div>
           </div>
         </div>
 

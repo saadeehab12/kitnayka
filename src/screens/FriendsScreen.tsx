@@ -9,6 +9,7 @@ import {
   Plus,
   Users,
 } from 'lucide-react';
+import type { AppRoute } from '../components/Navbar';
 import { isFirebaseConfigured } from '../services/firebaseClient';
 import {
   createFriendRoom,
@@ -28,6 +29,7 @@ interface FriendsScreenProps {
   activeRoom: FriendRoom | null;
   onSetActiveRoom: (room: FriendRoom | null) => void;
   onLaunchRoomMatch: (room: FriendRoom) => void;
+  onNavigate: (path: AppRoute) => void;
 }
 
 export function FriendsScreen({
@@ -35,6 +37,7 @@ export function FriendsScreen({
   activeRoom,
   onSetActiveRoom,
   onLaunchRoomMatch,
+  onNavigate,
 }: FriendsScreenProps) {
   const [selectedCategory, setSelectedCategory] = useState<CategorySelection>('All');
   const [joinCode, setJoinCode] = useState('');
@@ -247,13 +250,24 @@ export function FriendsScreen({
       </div>
 
       {!isOnlineReady && (
-        <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-bazaar bg-mustard-soft p-4 text-xs text-mustard-text">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {isFirebaseConfigured
-              ? 'You are playing as a Guest. Sign in with Google to create cross-device Firebase rooms; as a guest, rooms run locally across tabs in this browser.'
-              : 'Firebase is not configured, so rooms run in Local Demo Mode.'}
-          </span>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-bazaar bg-mustard-soft p-4 text-xs text-mustard-text">
+          <div className="flex items-start gap-2.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {isFirebaseConfigured
+                ? 'You are playing as a Guest. Sign up or sign in with Google to create cross-device Firebase rooms; as a guest, rooms run locally across tabs in this browser.'
+                : 'Firebase is not configured, so rooms run in Local Demo Mode.'}
+            </span>
+          </div>
+          {isFirebaseConfigured && (
+            <button
+              type="button"
+              onClick={() => onNavigate('/auth')}
+              className="cursor-pointer rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-contrast hover:bg-brand-hover whitespace-nowrap"
+            >
+              Sign Up / Sign In
+            </button>
+          )}
         </div>
       )}
 

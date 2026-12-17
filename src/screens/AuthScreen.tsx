@@ -1,10 +1,20 @@
 import { useState } from 'react';
-import { AlertCircle, CheckCircle2, ShieldAlert, User } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  ShieldAlert,
+  Trophy,
+  User,
+} from 'lucide-react';
+import type { AppRoute } from '../components/Navbar';
 import {
   formatFirebaseAuthError,
   isFirebaseConfigured,
   signInWithGoogleFirebase,
 } from '../services/firebaseClient';
+import { savePendingOnlineCity } from '../services/storageService';
+import type { UserProfile } from '../types/game';
 
 const PAKISTANI_CITIES = [
   'Karachi',
@@ -20,11 +30,21 @@ const PAKISTANI_CITIES = [
 ];
 
 interface AuthScreenProps {
+  user: UserProfile | null;
+  authSyncError?: string | null;
   onGuestLogin: (displayName: string, city: string) => void;
   onOnlineAuthenticated: () => void;
+  onNavigate: (path: AppRoute) => void;
 }
 
-export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenProps) {
+export function AuthScreen({
+  user,
+  authSyncError,
+  onGuestLogin,
+  onOnlineAuthenticated,
+  onNavigate,
+}: AuthScreenProps) {
+  const [onlineCity, setOnlineCity] = useState('Karachi');
   const [guestName, setGuestName] = useState('');
   const [guestCity, setGuestCity] = useState('Lahore');
   const [guestError, setGuestError] = useState<string | null>(null);
@@ -51,8 +71,11 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
     setAuthError(null);
     setAuthLoading(true);
     try {
-      await signInWithGoogleFirebase();
-      onOnlineAuthenticated();
+      savePendingOnlineCity(onlineCity);
+      const signedUser = await signInWithGoogleFirebase();
+      if (signedUser) {
+        onOnlineAuthenticated();
+      }
     } catch (err) {
       setAuthError(formatFirebaseAuthError(err));
     } finally {
@@ -60,26 +83,64 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
     }
   };
 
+  const isAlreadyOnline = Boolean(user && !user.isGuest && user.isOnlineVerified);
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="max-w-2xl">
-        <p className="text-sm font-medium text-brand-text">Player Access</p>
+        <p className="text-sm font-medium text-brand-text">Player Sign Up & Access</p>
         <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Sign In Online or Play as Guest
+          Sign Up Online or Play as Guest
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          Sign in with Google to save verified scores, sync match history across devices, and play
-          live 4-player friend rooms — or continue immediately as a local Guest.
+          Create your online profile in one click with Google to post verified scores on the live
+          leaderboard, sync match history across devices, and play 4-player friend rooms — or jump
+          in immediately as a local Guest.
         </p>
       </div>
 
+      {isAlreadyOnline && user && (
+        <div className="mt-8 rounded-2xl border border-brand bg-brand-soft/60 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-brand-text">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span>Signed In & Verified Online</span>
+              </div>
+              <h2 className="mt-1 font-display text-2xl font-bold text-ink">
+                {user.displayName} ({user.city})
+              </h2>
+              {user.email && <p className="text-xs text-ink-muted">{user.email}</p>}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate('/home')}
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-brand-contrast hover:bg-brand-hover"
+              >
+                <span>Play Game</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('/leaderboard')}
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-bazaar-strong bg-surface px-4 text-sm font-semibold text-ink hover:border-brand hover:text-brand-text"
+              >
+                <Trophy className="h-4 w-4" aria-hidden="true" />
+                <span>Live Leaderboard</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Online Google Sign-In */}
+        {/* Online Google Sign-Up / Sign-In */}
         <div className="flex flex-col justify-between rounded-2xl border border-bazaar bg-surface p-6">
           <div>
             <div className="flex items-center justify-between">
               <h2 className="font-display text-xl font-bold text-ink">
-                Online Account (Google)
+                Online Account (Sign Up / Sign In)
               </h2>
               {isFirebaseConfigured ? (
                 <CheckCircle2 className="h-5 w-5 text-brand-text" aria-hidden="true" />
@@ -89,15 +150,33 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
             </div>
 
             {isFirebaseConfigured ? (
-              <div className="mt-3 space-y-3 text-sm leading-relaxed text-ink-muted">
+              <div className="mt-3 space-y-4 text-sm leading-relaxed text-ink-muted">
                 <p>
-                  Firebase Authentication and Firestore are active. Sign in with Google to unlock:
+                  One-click Google Sign-Up creates your KitnayKa? account automatically and unlocks:
                 </p>
                 <ul className="space-y-1.5 text-xs text-ink-subtle">
-                  <li>· Verified Daily & All-Time online leaderboard rankings</li>
-                  <li>· Cross-device game history and profile sync</li>
-                  <li>· Real-time 4-player private Friend Rooms across devices</li>
+                  <li>· Verified Daily & All-Time live leaderboard rankings</li>
+                  <li>· Cross-device game history and personal stats sync</li>
+                  <li>· Real-time 4-player private Friend Rooms across phones</li>
                 </ul>
+
+                <div>
+                  <label htmlFor="online-city" className="block text-sm font-semibold text-ink">
+                    Your City (for new accounts)
+                  </label>
+                  <select
+                    id="online-city"
+                    value={onlineCity}
+                    onChange={(e) => setOnlineCity(e.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-bazaar-strong bg-canvas px-3.5 text-sm text-ink focus:border-brand focus:bg-surface focus:outline-none"
+                  >
+                    {PAKISTANI_CITIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             ) : (
               <div className="mt-3 space-y-3">
@@ -107,13 +186,13 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
               </div>
             )}
 
-            {authError && (
+            {(authError || authSyncError) && (
               <p
                 role="alert"
-                className="mt-4 flex items-center gap-1.5 text-xs font-medium text-terracotta"
+                className="mt-4 flex items-start gap-1.5 rounded-xl bg-terracotta-soft p-3 text-xs font-medium text-terracotta"
               >
-                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{authError}</span>
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{authError || authSyncError}</span>
               </p>
             )}
           </div>
@@ -125,7 +204,11 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
               onClick={handleGoogleSignIn}
               className="mt-6 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-brand-contrast transition-colors hover:bg-brand-hover disabled:opacity-60"
             >
-              {authLoading ? 'Connecting to Google...' : 'Continue with Google'}
+              {authLoading
+                ? 'Connecting to Google...'
+                : isAlreadyOnline
+                  ? 'Switch Google Account'
+                  : 'Sign Up / Continue with Google'}
             </button>
           )}
         </div>
@@ -142,7 +225,7 @@ export function AuthScreen({ onGuestLogin, onOnlineAuthenticated }: AuthScreenPr
             </div>
             <p className="mt-1 text-sm text-ink-muted">
               Saves your game history, Daily Challenge attempt, and demo scores locally in this
-              browser without signing in.
+              browser without signing up. You can still view the live leaderboard.
             </p>
 
             <div className="mt-5 space-y-4">

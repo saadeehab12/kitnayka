@@ -69,7 +69,7 @@ npm run preview
 2. Import the repository in [Vercel](https://vercel.com/new).
 3. Vercel automatically detects Vite (`Build Command: npm run build`, `Output Directory: dist`). `vercel.json` is included for client-side SPA routing.
 4. Deploy. Guest mode, Daily Challenge, Quick Play, themes, and sound effects work immediately.
-5. If you enable **Google Sign-In** on your live Vercel domain, add your `*.vercel.app` URL under **Firebase Console → Authentication → Settings → Authorized domains**.
+5. To enable **Google Sign-Up / Sign-In** on your live Vercel domain, add `kitnayka.vercel.app` (and any preview domains) under **Firebase Console (`micro-figure-701dl`) → Authentication → Settings → Authorized domains**. Live Verified Online leaderboards are publicly readable immediately.
 
 ---
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, LogOut, User } from 'lucide-react';
 import type { AppRoute } from '../components/Navbar';
 import type { GameHistoryEntry, UserProfile } from '../types/game';
@@ -36,6 +36,11 @@ export function ProfileScreen({
   const [city, setCity] = useState(user.city);
   const [saving, setSaving] = useState(false);
   const [savedFlag, setSavedFlag] = useState(false);
+
+  useEffect(() => {
+    setName(user.displayName);
+    setCity(user.city);
+  }, [user.uid, user.displayName, user.city]);
 
   const totalGames = history.length;
   const bestScore = history.reduce((m, g) => Math.max(m, g.totalScore), 0);
@@ -85,7 +90,7 @@ export function ProfileScreen({
               onClick={() => onNavigate('/auth')}
               className="cursor-pointer rounded-lg border border-brand px-4 py-2 text-sm font-semibold text-brand-text hover:bg-brand-soft"
             >
-              Switch / Sign In
+              Sign Up / Sign In Online
             </button>
           )}
           <button

@@ -98,7 +98,7 @@ export function Navbar({ currentPath, user, onNavigate }: NavbarProps) {
               onClick={() => handleNav('/auth')}
               className="hidden cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-contrast transition-colors hover:bg-brand-hover whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:inline-flex"
             >
-              Sign In
+              Sign Up / In
             </button>
           )}
 
@@ -152,7 +152,7 @@ export function Navbar({ currentPath, user, onNavigate }: NavbarProps) {
                   onClick={() => handleNav('/auth')}
                   className="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-contrast"
                 >
-                  Sign In / Guest Access
+                  Sign Up / Sign In
                 </button>
               )}
             </div>

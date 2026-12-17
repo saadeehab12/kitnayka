@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Trophy } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { RefreshCw, Trophy } from 'lucide-react';
+import type { AppRoute } from '../components/Navbar';
 import { isFirebaseConfigured } from '../services/firebaseClient';
 import { fetchOnlineLeaderboard, getDemoLeaderboard } from '../services/storageService';
 import type { LeaderboardEntry, UserProfile } from '../types/game';
@@ -7,13 +8,14 @@ import { formatReadableDate, getKarachiDateKey } from '../utils/scoring';
 
 interface LeaderboardScreenProps {
   user: UserProfile;
+  onNavigate: (path: AppRoute) => void;
 }
 
-export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
+export function LeaderboardScreen({ user, onNavigate }: LeaderboardScreenProps) {
   const todayKey = getKarachiDateKey();
   const [scope, setScope] = useState<'daily' | 'all-time'>('daily');
   const [sourceTab, setSourceTab] = useState<'demo' | 'online'>(
-    user.isOnlineVerified ? 'online' : 'demo',
+    isFirebaseConfigured ? 'online' : 'demo',
   );
   const [onlineEntries, setOnlineEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(false);
@@ -27,21 +29,20 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
     }
   }, [user.isOnlineVerified]);
 
-  useEffect(() => {
-    if (sourceTab !== 'online' || !isFirebaseConfigured) return;
-    let active = true;
+  const loadOnlineBoard = useCallback(async () => {
+    if (!isFirebaseConfigured) return;
     setLoading(true);
     setError(null);
-    void fetchOnlineLeaderboard(scope, todayKey).then((res) => {
-      if (!active) return;
-      setOnlineEntries(res.entries);
-      setError(res.error ?? null);
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [scope, sourceTab, todayKey]);
+    const res = await fetchOnlineLeaderboard(scope, todayKey);
+    setOnlineEntries(res.entries);
+    setError(res.error ?? null);
+    setLoading(false);
+  }, [scope, todayKey]);
+
+  useEffect(() => {
+    if (sourceTab !== 'online' || !isFirebaseConfigured) return;
+    void loadOnlineBoard();
+  }, [sourceTab, loadOnlineBoard]);
 
   const entries = sourceTab === 'online' ? onlineEntries : demoEntries;
 
@@ -88,19 +89,8 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
             </button>
           </div>
 
-          {/* Demo vs Verified Online Separation */}
+          {/* Verified Online vs Demo Separation */}
           <div className="flex rounded-lg bg-surface-soft p-1">
-            <button
-              type="button"
-              onClick={() => setSourceTab('demo')}
-              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                sourceTab === 'demo'
-                  ? 'bg-brand text-brand-contrast'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              Demo / Local
-            </button>
             <button
               type="button"
               onClick={() => setSourceTab('online')}
@@ -112,23 +102,56 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
             >
               Verified Online
             </button>
+            <button
+              type="button"
+              onClick={() => setSourceTab('demo')}
+              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                sourceTab === 'demo'
+                  ? 'bg-brand text-brand-contrast'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              Demo / Local
+            </button>
           </div>
+
+          {sourceTab === 'online' && isFirebaseConfigured && (
+            <button
+              type="button"
+              onClick={() => void loadOnlineBoard()}
+              disabled={loading}
+              aria-label="Refresh online leaderboard"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-bazaar-strong bg-surface px-3 text-xs font-semibold text-ink hover:border-brand hover:text-brand-text disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span>Refresh</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Explicit Ranking Integrity Banner */}
-      <div className="mt-6 rounded-xl border border-bazaar bg-surface px-4 py-3 text-xs text-ink-muted">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-bazaar bg-surface px-4 py-3 text-xs text-ink-muted">
         {sourceTab === 'demo' ? (
           <span>
             Showing <strong>Demo & Local Rankings</strong> stored in your browser alongside sample
-            demo players. Sign in with Google to view and compete on live verified online
-            rankings.
+            demo players. Switch to <strong>Verified Online</strong> to see real player standings.
           </span>
         ) : (
           <span>
             Showing <strong>Live Verified Online Rankings</strong> from Firestore (actual
             authenticated player runs only — zero demo entries).
           </span>
+        )}
+
+        {!user.isOnlineVerified && isFirebaseConfigured && (
+          <button
+            type="button"
+            onClick={() => onNavigate('/auth')}
+            className="cursor-pointer rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-brand-contrast hover:bg-brand-hover whitespace-nowrap"
+          >
+            Sign Up / Sign In to Post Score
+          </button>
         )}
       </div>
 
@@ -186,8 +209,40 @@ export function LeaderboardScreen({ user }: LeaderboardScreenProps) {
         ) : error ? (
           <div className="rounded-xl bg-terracotta-soft p-4 text-sm text-terracotta">{error}</div>
         ) : entries.length === 0 ? (
-          <div className="py-10 text-center text-sm text-ink-muted">
-            No entries found for this leaderboard yet. Complete a match to post the first score!
+          <div className="py-10 text-center">
+            <p className="text-sm text-ink-muted">
+              {scope === 'daily'
+                ? `No verified online runs recorded yet for ${formatReadableDate(todayKey)}.`
+                : 'No verified online entries found yet. Complete a match while signed in to claim Rank #1!'}
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+              {scope === 'daily' && (
+                <button
+                  type="button"
+                  onClick={() => setScope('all-time')}
+                  className="cursor-pointer rounded-lg border border-bazaar-strong bg-canvas px-4 py-2 text-xs font-semibold text-ink hover:border-brand hover:text-brand-text"
+                >
+                  Check All-Time Standings
+                </button>
+              )}
+              {!user.isOnlineVerified ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/auth')}
+                  className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-brand-contrast hover:bg-brand-hover"
+                >
+                  Sign Up / Sign In to Compete
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/daily')}
+                  className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-brand-contrast hover:bg-brand-hover"
+                >
+                  Play Daily Challenge
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="overflow-x-auto">

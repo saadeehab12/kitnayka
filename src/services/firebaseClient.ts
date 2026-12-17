@@ -1,9 +1,11 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type Auth,
   type User,
@@ -51,6 +53,8 @@ const firebaseConfig = useEnvOverride
 const databaseId =
   (useEnvOverride ? envConfig.firestoreDatabaseId : appletConfig.firestoreDatabaseId) ||
   '(default)';
+
+export const firebaseProjectId = firebaseConfig.projectId;
 
 export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey &&
@@ -155,14 +159,29 @@ export function subscribeFirebaseAuth(callback: (user: User | null) => void): ()
   return onAuthStateChanged(auth, callback);
 }
 
-export async function signInWithGoogleFirebase(): Promise<User> {
+export async function consumeGoogleRedirectResult(): Promise<User | null> {
+  if (!auth) return null;
+  const result = await getRedirectResult(auth);
+  return result?.user ?? null;
+}
+
+export async function signInWithGoogleFirebase(): Promise<User | null> {
   if (!auth) {
     throw new Error('Firebase is not configured. Running in Demo Mode.');
   }
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  const result = await signInWithPopup(auth, provider);
-  return result.user;
+  try {
+    const result = await signInWithPopup(auth, provider);
+    return result.user;
+  } catch (err) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'auth/popup-blocked') {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw err;
+  }
 }
 
 export async function signOutFirebase(): Promise<void> {
@@ -175,11 +194,21 @@ export function formatFirebaseAuthError(error: unknown): string {
   if (message.includes('auth/popup-closed-by-user')) {
     return 'Sign-in window was closed before completing.';
   }
+  if (message.includes('auth/cancelled-popup-request')) {
+    return 'A previous sign-in window is already open. Please complete or close it and try again.';
+  }
+  if (message.includes('auth/popup-blocked')) {
+    return 'Your browser blocked the sign-in popup. Please allow popups or try again.';
+  }
   if (message.includes('auth/operation-not-allowed')) {
     return 'Google sign-in is not enabled in the Firebase console.';
   }
+  if (message.includes('auth/network-request-failed')) {
+    return 'Network error while contacting Google Sign-In. Please check your connection and try again.';
+  }
   if (message.includes('auth/unauthorized-domain')) {
-    return 'This domain is not authorized in Firebase Authentication settings.';
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return `Domain "${host}" is not allowlisted yet. Add "${host}" in Firebase Console (${firebaseProjectId}) → Authentication → Settings → Authorized domains.`;
   }
   return message.replace(/^Firebase:\s*/i, '');
 }
