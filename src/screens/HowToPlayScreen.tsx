@@ -76,30 +76,37 @@ export function HowToPlayScreen({ onNavigate }: HowToPlayScreenProps) {
               </tr>
               <tr>
                 <td className="py-3 pr-4 font-semibold text-ink">Razor Sharp</td>
-                <td className="py-3 pr-4 text-ink-muted">Error up to 5%</td>
+                <td className="py-3 pr-4 text-ink-muted">Up to 5% error</td>
                 <td className="font-mono-tabular py-3 text-right font-bold text-ink">
-                  800 pts
+                  850 – 975 pts
                 </td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-semibold text-ink">Solid Instinct</td>
-                <td className="py-3 pr-4 text-ink-muted">Error above 5% and up to 10%</td>
+                <td className="py-3 pr-4 font-semibold text-ink">Sharp Instinct</td>
+                <td className="py-3 pr-4 text-ink-muted">Above 5% up to 15% error</td>
                 <td className="font-mono-tabular py-3 text-right font-bold text-ink">
-                  600 pts
+                  650 – 845 pts
                 </td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-semibold text-ink">Close Range</td>
-                <td className="py-3 pr-4 text-ink-muted">Error above 10% and up to 20%</td>
+                <td className="py-3 pr-4 font-semibold text-ink">Good Estimate</td>
+                <td className="py-3 pr-4 text-ink-muted">Above 15% up to 30% error</td>
                 <td className="font-mono-tabular py-3 text-right font-bold text-ink">
-                  400 pts
+                  400 – 645 pts
                 </td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-semibold text-ink">On the Board</td>
-                <td className="py-3 pr-4 text-ink-muted">Error above 20%</td>
+                <td className="py-3 pr-4 font-semibold text-ink">In the Ballpark</td>
+                <td className="py-3 pr-4 text-ink-muted">Above 30% up to 50% error</td>
                 <td className="font-mono-tabular py-3 text-right font-bold text-ink">
-                  100 pts
+                  200 – 395 pts
+                </td>
+              </tr>
+              <tr>
+                <td className="py-3 pr-4 font-semibold text-ink">Fair Shot / Way Off</td>
+                <td className="py-3 pr-4 text-ink-muted">50%–80% error (75–195 pts) · &gt;80% (25 pts)</td>
+                <td className="font-mono-tabular py-3 text-right font-bold text-ink">
+                  25 – 195 pts
                 </td>
               </tr>
               <tr>
@@ -148,9 +155,9 @@ export function HowToPlayScreen({ onNavigate }: HowToPlayScreenProps) {
       <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-bazaar bg-canvas p-4 text-xs leading-relaxed text-ink-muted">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" />
         <span>
-          <strong>Demo Reference Prices Note:</strong> All 66 product prices in KitnayKa? are
-          curated demo snapshots for gameplay entertainment and are clearly labeled as demo data —
-          they should not be treated as live verified retail quotes.
+          <strong>Demo Reference Prices Note:</strong> All product prices in KitnayKa? are curated
+          demo snapshots for gameplay entertainment and are clearly labeled as demo data — they
+          should not be treated as live verified retail quotes.
         </span>
       </div>
 

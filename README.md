@@ -9,14 +9,14 @@ KitnayKa? is a Pakistani price-guessing web game where players estimate the pric
 ## Features
 
 - **Daily Challenge**: Five fixed items per PKT calendar day (`Asia/Karachi`), one completed attempt per account per day, and a dedicated daily leaderboard.
-- **Quick Play**: Unlimited 5-round matches filtered by category (`Grocery`, `Food & Restaurants`, `Technology`, `Fashion`, `Vehicles`, `Lifestyle`) or random mix across 66 curated items.
+- **Quick Play**: Unlimited 5-round matches filtered by category (`Grocery`, `Food & Restaurants`, `Technology`, `Fashion`, `Vehicles`, `Lifestyle`) or random mix across 90 curated items.
 - **Challenge Friends**: Private 6-character alphanumeric room codes for up to 4 players with shared items, live round progress, and tie-breaker standings.
-- **Accurate Scoring & Tie-Breakers**:
+- **Calibrated Proximity Scoring & Tie-Breakers**:
   - `1,000 pts` — Exact price guess
-  - `800 pts` — Within 5% error
-  - `600 pts` — Above 5% up to 10% error
-  - `400 pts` — Above 10% up to 20% error
-  - `100 pts` — Above 20% error
+  - `850 – 975 pts` — Within 5% error
+  - `650 – 845 pts` — 5% to 15% error
+  - `400 – 645 pts` — 15% to 30% error
+  - `75 – 395 pts` — 30% to 80% error (25 pts above 80%)
   - `0 pts` — 20-second timeout
   - **Tie-breaker**: Lowest cumulative percentage error (`|guess - actual| / actual × 100`).
 - **Refresh-Safe Gameplay**: Active game progress, answers, and remaining 20-second round deadlines survive browser refreshes via `localStorage`.
@@ -75,4 +75,4 @@ npm run preview
 
 ## Demo Data Transparency
 
-All 66 items in `src/data/questions.ts` use clearly labeled demo reference PKR snapshots (`isDemoData: true`) for gameplay and are not presented as live market price feeds. Demo/local leaderboard rankings are strictly separated from verified online rankings.
+All 90 items in `src/data/questions.ts` use clearly labeled demo reference PKR snapshots (`isDemoData: true`) for gameplay and are not presented as live market price feeds. Demo/local leaderboard rankings are strictly separated from verified online rankings.

@@ -23,13 +23,26 @@ export function calculatePercentageError(guess: number, actualPrice: number): nu
   return (Math.abs(guess - actualPrice) / actualPrice) * 100;
 }
 
+function interpolateScore(
+  errorPct: number,
+  minErr: number,
+  maxErr: number,
+  highPts: number,
+  lowPts: number,
+): number {
+  const ratio = Math.max(0, Math.min(1, (errorPct - minErr) / (maxErr - minErr)));
+  return Math.round(highPts - ratio * (highPts - lowPts));
+}
+
 /**
- * Exact KitnayKa? scoring tiers:
- * - Exact guess (guess === actualPrice): 1,000 points
- * - Error up to 5%: 800 points
- * - Error above 5% and up to 10%: 600 points
- * - Error above 10% and up to 20%: 400 points
- * - Error above 20%: 100 points
+ * Calibrated KitnayKa? proximity scoring (max 1,000 pts per round):
+ * - Exact guess (0% error): 1,000 points
+ * - Up to 5% error: 850 – 975 points
+ * - 5% – 15% error: 650 – 845 points
+ * - 15% – 30% error: 400 – 645 points
+ * - 30% – 50% error: 200 – 395 points
+ * - 50% – 80% error: 75 – 195 points
+ * - Over 80% error: 25 points
  * - Timeout: 0 points (adds 100% to tie-breaker error so timeouts never beat valid guesses)
  */
 export function evaluateRoundGuess(
@@ -64,44 +77,66 @@ export function evaluateRoundGuess(
 
   if (errorPct <= 5) {
     return {
-      points: 800,
+      points: interpolateScore(errorPct, 0, 5, 975, 850),
       errorPct,
       tieBreakerErrorPct: errorPct,
       tier: 'great',
-      tierLabel: 'Within 5%',
-      feedbackNote: `Razor-sharp instinct — just ${errorPct.toFixed(1)}% ${direction}.`,
+      tierLabel: 'Razor Sharp',
+      feedbackNote: `Outstanding market instinct — just ${errorPct.toFixed(1)}% ${direction}.`,
     };
   }
 
-  if (errorPct <= 10) {
+  if (errorPct <= 15) {
     return {
-      points: 600,
+      points: interpolateScore(errorPct, 5, 15, 845, 650),
       errorPct,
       tieBreakerErrorPct: errorPct,
       tier: 'good',
-      tierLabel: 'Within 10%',
-      feedbackNote: `Solid bazaar sense — ${errorPct.toFixed(1)}% ${direction} the reference price.`,
+      tierLabel: 'Sharp Instinct',
+      feedbackNote: `Strong estimate — ${errorPct.toFixed(1)}% ${direction} the reference price.`,
     };
   }
 
-  if (errorPct <= 20) {
+  if (errorPct <= 30) {
     return {
-      points: 400,
+      points: interpolateScore(errorPct, 15, 30, 645, 400),
       errorPct,
       tieBreakerErrorPct: errorPct,
       tier: 'fair',
-      tierLabel: 'Within 20%',
-      feedbackNote: `Close range — ${errorPct.toFixed(1)}% ${direction}.`,
+      tierLabel: 'Good Estimate',
+      feedbackNote: `Solid ballpark — ${errorPct.toFixed(1)}% ${direction} across typical bazaar variance.`,
+    };
+  }
+
+  if (errorPct <= 50) {
+    return {
+      points: interpolateScore(errorPct, 30, 50, 395, 200),
+      errorPct,
+      tieBreakerErrorPct: errorPct,
+      tier: 'far',
+      tierLabel: 'In the Ballpark',
+      feedbackNote: `Within range — ${errorPct.toFixed(1)}% ${direction}.`,
+    };
+  }
+
+  if (errorPct <= 80) {
+    return {
+      points: interpolateScore(errorPct, 50, 80, 195, 75),
+      errorPct,
+      tieBreakerErrorPct: errorPct,
+      tier: 'far',
+      tierLabel: 'Fair Shot',
+      feedbackNote: `Missed the target by ${errorPct.toFixed(1)}% ${direction}.`,
     };
   }
 
   return {
-    points: 100,
+    points: 25,
     errorPct,
     tieBreakerErrorPct: errorPct,
     tier: 'far',
-    tierLabel: 'Over 20% Off',
-    feedbackNote: `Off the mark by ${errorPct.toFixed(1)}% ${direction} — 100 participation points.`,
+    tierLabel: 'Way Off',
+    feedbackNote: `Off by ${errorPct.toFixed(1)}% ${direction} — 25 participation points.`,
   };
 }
 

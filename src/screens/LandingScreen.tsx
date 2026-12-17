@@ -415,10 +415,10 @@ export function LandingScreen({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
               {[
                 { label: 'Exact Guess', pts: '1,000 pts' },
-                { label: 'Up to 5% Error', pts: '800 pts' },
-                { label: '5% – 10% Error', pts: '600 pts' },
-                { label: '10% – 20% Error', pts: '400 pts' },
-                { label: 'Over 20% Error', pts: '100 pts' },
+                { label: 'Up to 5% Error', pts: '850–975 pts' },
+                { label: '5% – 15% Error', pts: '650–845 pts' },
+                { label: '15% – 30% Error', pts: '400–645 pts' },
+                { label: '30% – 80% Error', pts: '75–395 pts' },
                 { label: 'Timeout (20s)', pts: '0 pts', icon: Clock },
               ].map((tier) => (
                 <div key={tier.label} className="rounded-xl border border-bazaar bg-canvas p-3.5">
